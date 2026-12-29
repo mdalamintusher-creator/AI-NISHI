@@ -200,7 +200,79 @@ function tickBattle(dt){
 }
 
 const T=THREE,world=new T.Scene(),camera=new T.PerspectiveCamera(68,1,.05,80);
-const renderer=new T.WebGLRenderer({antialias:false});
+function portableRenderer(){
+ const canvas=document.createElement('canvas'),g=canvas.getContext('2d'),data={render:{frame:0}};
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ function road(w,h){
+  let mx=w/2,my=h*.43,eyeX=camera.position.x,eyeY=camera.position.y,focus=Math.min(w*.78,h*.73);
+  let grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#071322');grad.addColorStop(.43,'#527989');grad.addColorStop(.46,'#1c343e');grad.addColorStop(1,'#040b11');rect(0,0,w,h,grad);
+  for(let j=36;j>=0;j--){
+   let z=1+j*3-meters%3;if(z<.15)continue;
+   let f=focus/z,y=my+eyeY*f;
+   for(let s of [-1,1]){
+    let x=mx+(3*s-eyeX)*f;
+    rect(x,0,s*w,y,j%2?'#232e38':'#302c31');
+    rect(x,y-2.85*f,s*1.5*f,2.85*f,'#11212a');
+    for(let k=1;k<14;k++)rect(x,y-k*.2*f,s*1.5*f,.014*f,'#425259');
+    rect(x,y-2.84*f,s*1.16*f,.065*f,s>0?'#ffb15c':'#66e9ed');
+    rect(x,y,s*1.9*f,.03*f,'#647581');
+    for(let k=0;k<5;k++){
+     rect(x+s*f*.08,y-(4+k*2.4)*f,s*.7*f,1.05*f,(j+k)%3?'#111722':'#e4a45f');
+     rect(x-s*k*.22*f,y+f*k*.07,s*.32*f,.033*f,s>0?'#c3844777':'#62bfcc55')
+    }
+    if(j%3===0&&z<22){g.font='bold '+Math.ceil(.28*f)+'px "Noto Sans Bengali",sans-serif';g.fillStyle='#f6dbad';g.textAlign='center';g.fillText(shops[(j+Math.floor(meters/3))%6],x+s*.64*f,y-3.11*f)}
+   }
+  }
+  for(let j=events.length-1;j>=index;j--){
+   let {at,kind}=events[j],z=at-meters;if(z>28)continue;
+   let f=focus/Math.max(.6,z),x=mx-eyeX*f,y=my+eyeY*f,a=kind==='left',b=kind==='right',d=kind==='duck',height=d?1.8:a||b?2.4:.86;
+   let left=x+(a?-1:-3)*f,top=y-(height+(d?1.12:0))*f,width=(a||b?4:6)*f;
+   rect(left,top,width,height*f,'#502d29');
+   for(let k of [.12,.5,.88])rect(left,top+height*k*f,width,.064*f,'#ff8444');
+   if(a||b)rect(x+(a?-2.7:1.3)*f,y,1.4*f,.08*f,'#65fade')
+  }
+  if(meters>255){const f=focus/(280-meters);for(let k=-10;k<=10;k++)rect(mx+(k*.3-eyeX)*f,my+(eyeY-3.6)*f,.11*f,3.6*f,'#15212a')}
+  for(let k=0;k<130;k++)rect(k*911%w,(k*233+performance.now()*.48)%h,1,11,'#b8eeff55')
+ }
+ function render(scene,cam){
+  data.render.frame++;let w=canvas.width,h=canvas.height;
+  if(scene===world)return road(w,h);
+  if(scene===stage)g.drawImage(sky,0,0,w,h);
+  scene.updateMatrixWorld();cam.updateMatrixWorld();
+  const f=h*.5/Math.tan(cam.fov*Math.PI/360),parts=[];
+  scene.traverseVisible(o=>{
+   if(!o.isMesh)return;
+   const m=new T.Matrix4().multiplyMatrices(cam.matrixWorldInverse,o.matrixWorld),v=m.elements;
+   if(v[14]>=-.01)return;
+   let pts=[],a=o.geometry.attributes.position;
+   for(let j=0;j<a.count;j++){
+    const p=new T.Vector3().fromBufferAttribute(a,j).applyMatrix4(m);if(p.z>=-.01)continue;
+    pts.push([w/2-p.x*f/p.z,h/2+p.y*f/p.z])
+   }
+   if(pts.length<3)return;
+   pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+   const hull=[];
+   for(let pass=0;pass<2;pass++){
+    let limit=hull.length+2;
+    for(let p of pts){
+     while(hull.length>=limit){let b=hull.at(-1),a=hull.at(-2);if((b[0]-a[0])*(p[1]-a[1])>(b[1]-a[1])*(p[0]-a[0]))break;hull.pop()}
+     hull.push(p)
+    } hull.pop();pts.reverse()
+   }
+   parts.push([v[14],hull,o.material])
+  });
+  parts.sort((a,b)=>a[0]-b[0]);
+  for(let [,pts,m] of parts){
+   if(pts.length<3)continue;
+   const c=m.color;g.fillStyle=c.getStyle();
+   if(!m.isMeshBasicMaterial){let fill=g.createLinearGradient(pts[0][0],0,pts.reduce((a,p)=>Math.max(a,p[0]),0)+1,0);fill.addColorStop(0,c.clone().multiplyScalar(1.5).getStyle());fill.addColorStop(.8,c.clone().multiplyScalar(.52).getStyle());fill.addColorStop(1,c.getStyle());g.fillStyle=fill}
+   g.beginPath();for(let p of pts)g.lineTo(...p);g.closePath();g.fill()
+  }
+ }
+ return {domElement:canvas,setPixelRatio(){},setSize(w,h){canvas.width=w;canvas.height=h},clearDepth(){},render,info:data}
+}
+const renderer=(()=>{const canvas=document.createElement('canvas');try{const context=canvas.getContext('webgl2')||canvas.getContext('webgl');if(context)return new T.WebGLRenderer({canvas,context,antialias:false})}catch{}return portableRenderer()})();
+
 el('scene').appendChild(renderer.domElement);
 world.background=new T.Color(0x527582);world.fog=new T.FogExp2(0x345461,.047);
 function resize(){
