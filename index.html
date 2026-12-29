@@ -23,12 +23,14 @@ button{background:#0c161bda;border:1px solid #a2afab88;color:inherit;border-radi
 #guide{border-radius:6px;box-shadow:0 7px 28px #0004}
 #progress{box-shadow:0 0 14px #ff8d36}
 @media(max-width:650px){#menu[data-mode=home] #panel{max-width:92vw}#menu button{padding:10px 13px}.pay{padding:12px}#menu[data-mode=support] p{font-size:15px}}
+#tools #map{display:none;font:14px 'Noto Sans Bengali',sans-serif;padding:5px 10px}#hud:not([hidden])~#tools #map{display:block}#routes button{border-color:#eab77c77;min-height:39px}#routes button:hover{background:#844022}#menu[data-mode=route] #panel{max-width:min(590px,94vw)}
+@media(max-width:520px){#tools{gap:3px;right:5px}#tools button{padding:8px}#hud{padding:12px 8px}#health{font-size:19px}#routes button{font-size:13px;padding:6px 4px}#menu[data-mode=route]{padding:4vw 4vw 5vh}}
 </style>
 <div id="scene"></div><canvas id="battle" hidden></canvas><div id="art"></div><canvas id="weather"></canvas><div id="shade"></div><div id="flash"></div>
 <div id="hud" hidden><div id="progress"></div><div id="health"></div><b id="distance" class="mono"></b><div id="guide"></div>
 <div id="keys"><button data-key="left">←<span>বাঁয়ে</span></button><button data-key="jump">↑<span>লাফ</span></button><button data-key="duck">↓<span>নিচু</span></button><button data-key="right">→<span>ডানে</span></button></div></div>
 <div class="screen" id="menu"><div id="panel"></div></div>
-<div id="tools"><button id="pause" hidden aria-label="বিরতি">II</button><button id="sound" aria-label="শব্দ">♪</button><button id="full" aria-label="পূর্ণ পর্দা">⛶</button></div>
+<div id="tools"><button id="map" aria-label="সব অধ্যায়" title="সব অধ্যায় (C)" onclick="route()">অধ্যায়</button><button id="pause" hidden aria-label="বিরতি">II</button><button id="sound" aria-label="শব্দ">♪</button><button id="full" aria-label="পূর্ণ পর্দা">⛶</button></div>
 <script>/*The MIT License
 
 Copyright © 2010-2023 three.js authors
@@ -186,22 +188,25 @@ try{save=JSON.parse(localStorage.getItem('nishiCampaign2'))||save;hero=save.who}
 function home(){
  if(typeof meters!=="undefined"){meters=lane=jump=duck=0;camera.position.set(0,1.56,0);renderer.render(world,camera)}
  el('battle').hidden=true;el('flash').style.opacity=0;
- panel('home','<small>বাংলাদেশ　 /　 ২০৫০</small><h1>NISHI</h1><div class="subtitle">THE LAST SURVIVOR</div><p>প্রকৃতি যখন প্রতিশোধ নেয়।</p><button class="primary" onclick="choose('+save.open+')">'+(save.open?'চালিয়ে যাও':'খেলা শুরু')+'　→</button> <button onclick="route()">অধ্যায়</button> <button onclick="gallery()">চরিত্র</button> <button class="donate" onclick="support()">♡ অনুদান</button><p>অধ্যায় '+bn(save.open+1)+'　·　'+chapters[save.open][0]+'</p>',bosses[save.open])
+ panel('home','<small>বাংলাদেশ　 /　 ২০৫০</small><h1>NISHI</h1><div class="subtitle">THE LAST SURVIVOR</div><p>প্রকৃতি যখন প্রতিশোধ নেয়।</p><button class="primary" onclick="choose('+save.open+')">'+(save.open?'চালিয়ে যাও':'খেলা শুরু')+'　→</button> <button onclick="route()">সব অধ্যায়</button> <button onclick="gallery()">চরিত্র</button> <button class="donate" onclick="support()">♡ অনুদান</button><p>অধ্যায় '+bn(save.open+1)+'　·　'+chapters[save.open][0]+'</p>',bosses[save.open])
 }
 function route(){
- panel('route','<small>বাংলাদেশ　 /　 ৮ বিভাগ</small><h2>রাতের যাত্রা</h2><div id="routes">'+chapters.map((c,j)=>'<button '+(j>save.open?'disabled':'')+' onclick="choose('+j+')">'+bn(j+1)+'　'+c[0]+(save.scores[j]?' ✓':'')+'</button>').join('')+'</div><p>'+(persist?'অধ্যায় জিতলে এই ব্রাউজারে সেভ হবে।':'এই ব্রাউজারে সেভ করা যাচ্ছে না।')+'</p><button onclick="home()">ফিরে যাও</button>',bosses[save.open])
+ if(['fight','run','gate'].includes(state))pauseGame();
+ const resume=state==='paused';held=false;el('flash').style.opacity=0;
+ 
+ panel('route','<small>বাংলাদেশ　 /　 ৮ বিভাগ</small><h2>অধ্যায় বেছে নাও</h2><div id="routes">'+chapters.map((c,j)=>'<button onclick="choose('+j+')">'+bn(j+1)+'　'+c[0]+(save.scores[j]?' ✓':'')+'</button>').join('')+'</div><p>'+(persist?'যেকোনো অধ্যায় খেলতে পারো। ✓ মানে জিতেছ।':'এই ব্রাউজারে সেভ করা যাচ্ছে না।')+'</p><button onclick="home()">মেনু</button>'+(resume?'<button class="primary" onclick="state=\'paused\';pauseGame()">চালিয়ে যাও</button>':''),bosses[save.open])
 }
-function choose(j){level=j;selectHero()}
+function choose(j){held=false;field.hidden=true;level=j;selectHero()}
 function selectHero(i=hero){
  unlock();hero=i;let c=chapters[level];
- panel('choose','<small>অধ্যায় '+bn(level+1)+'　 /　 '+c[0]+'</small><h2>'+names[i]+'</h2><div id="choices">'+names.map((n,j)=>'<button class="'+(j===i?'selected':'')+'" onclick="selectHero('+j+')">'+n+'</button>').join('')+'</div><p>'+c[3]+'</p><p>'+(level?guns[c[2]][0]+'　·　'+c[1]+'<br>শত্রুতে ট্যাপ করো বা Space চাপো। R দিয়ে রিলোড।':'← → পথ বদলাও　 ↑ লাফ　 ↓ নিচু হও<br>দৌড় শুরু হবে নিজে থেকেই। তিনবার ধাক্কা খেলে শেষ।')+'</p><button class="primary" onclick="'+(level?'beginReel()':'start()')+'">'+(level?'এগিয়ে যাও':'দৌড় শুরু')+'　→</button> <button onclick="route()">অধ্যায়</button>',portraits[i])
+ panel('choose','<small>অধ্যায় '+bn(level+1)+'　 /　 '+c[0]+'</small><h2>'+names[i]+'</h2><div id="choices">'+names.map((n,j)=>'<button class="'+(j===i?'selected':'')+'" onclick="selectHero('+j+')">'+n+'</button>').join('')+'</div><p>'+c[3]+'</p><p>'+(level?guns[c[2]][0]+'　·　'+c[1]+'<br>শত্রুতে ট্যাপ করো বা Space চাপো। R দিয়ে রিলোড।':'← → পথ বদলাও　 ↑ লাফ　 ↓ নিচু হও<br>দৌড় শুরু হবে নিজে থেকেই। তিনবার ধাক্কা খেলে শেষ।')+'</p><button class="primary" onclick="'+(level?'beginReel()':'start()')+'">'+(level?'এগিয়ে যাও':'দৌড় শুরু')+'　→</button> <button onclick="route()">সব অধ্যায়</button>',portraits[i])
 }
 function cleared(score){
- save.who=hero;save.open=Math.max(save.open,Math.min(9,level+1));save.scores[level]=Math.max(score,save.scores[level]||0);
+ save.who=hero;save.open=Math.min(9,level+1);save.scores[level]=Math.max(score,save.scores[level]||0);
  try{localStorage.setItem('nishiCampaign2',JSON.stringify(save))}catch{persist=false}
  tone(240,900,.7);el('flash').style.opacity=0;
  const last=level===9;
- panel('won','<small>LEVEL CLEAR　 /　 '+chapters[level][0]+'</small><h2 class="cheer">'+(last?'ভোর হয়েছে!':'বেঁচে ফিরেছ!')+'</h2><p>'+names[hero]+'　·　 স্কোর '+bn(score)+'　 /　 সেরা '+bn(save.scores[level])+'</p><p>'+(last?'প্রথম আলোয় বেতার বেজে উঠল। আট বিভাগ থেকেই মানুষ সাড়া দিচ্ছে। মহানিশি থেমেছে। এখন নদী পরিষ্কার রাখার পালা আমাদের।':level===0?'ফটকের ওপারে ট্রেনের হুইসেল। বেতারে কেউ বলল, “শেষ ট্রেনটা ধরুন।”':'পরের গন্তব্য　·　'+chapters[level+1][0])+'</p>'+(last?'':'<button class="primary" onclick="choose('+(level+1)+')">পরের অধ্যায়　→</button>')+' <button onclick="selectHero()">আবার খেলো</button> <button onclick="home()">মেনু</button> <button class="donate" onclick="support()">♡ অনুদান</button>'+(persist?'':'<p>সেভ করা যায়নি।</p>'),portraits[hero]);celebrate()
+ panel('won','<small>LEVEL CLEAR　 /　 '+chapters[level][0]+'</small><h2 class="cheer">'+(last?'ভোর হয়েছে!':'বেঁচে ফিরেছ!')+'</h2><p>'+names[hero]+'　·　 স্কোর '+bn(score)+'　 /　 সেরা '+bn(save.scores[level])+'</p><p>'+(last?'প্রথম আলোয় বেতার বেজে উঠল। আট বিভাগ থেকেই মানুষ সাড়া দিচ্ছে। মহানিশি থেমেছে। এখন নদী পরিষ্কার রাখার পালা আমাদের।':level===0?'ফটকের ওপারে ট্রেনের হুইসেল। বেতারে কেউ বলল, “শেষ ট্রেনটা ধরুন।”':'পরের গন্তব্য　·　'+chapters[level+1][0])+'</p>'+(last?'':'<button class="primary" onclick="choose('+(level+1)+')">পরের অধ্যায়　→</button>')+' <button onclick="selectHero()">আবার খেলো</button> <button onclick="route()">সব অধ্যায়</button> <button onclick="home()">মেনু</button> <button class="donate" onclick="support()">♡ অনুদান</button>'+(persist?'':'<p>সেভ করা যায়নি।</p>'),portraits[hero]);celebrate()
 }
 const field=el('battle'),ctx=field.getContext('2d'),sky=document.createElement('canvas'),sprites=new Map();
 let W,H,gun,ammo,cool,reloading,clock,units,kills,total,delay,impact,flare,aimX,aimY,held=false,loadSeq=0;
@@ -282,7 +287,7 @@ function tickBattle(dt){
  u.p+=dt/(u.big?6.8:6-level*.17);u.blink=Math.max(0,u.blink-dt);
  if(u.p>=1){
  u.p=.34;impact=.35;noise(.45,650,.5);tone(100,22,.5);life=Math.max(0,life-(u.big?2:1));
- if(!life){el('flash').style.opacity=0;panel('lost','<small>GAME OVER　 /　 '+chapters[level][0]+'</small><h2>রাত এখনো বাকি</h2><p>শত্রু ঠেকিয়েছ '+bn(kills)+'টি। Space দিয়ে কাছের শত্রুকে আগে মারো।</p><button class="primary" onclick="fight()">আবার খেলো</button> <button onclick="home()">মেনু</button>',bosses[level]);return}
+ if(!life){el('flash').style.opacity=0;panel('lost','<small>GAME OVER　 /　 '+chapters[level][0]+'</small><h2>রাত এখনো বাকি</h2><p>শত্রু ঠেকিয়েছ '+bn(kills)+'টি। Space দিয়ে কাছের শত্রুকে আগে মারো।</p><button class="primary" onclick="fight()">আবার খেলো</button> <button onclick="route()">সব অধ্যায়</button> <button onclick="home()">মেনু</button>',bosses[level]);return}
  }
  u.y=466+u.p*201+Math.sin(clock*7+u.col)*4;
  u.x=W*(.5+u.col*.29)+Math.sin(clock*2+u.col)*Math.min(24,W*.04);
@@ -473,7 +478,7 @@ function finish(win){
  const score=index*100+life*250+(win?1000:0);
  best=Math.max(best,score);try{localStorage.nishiDhaka=best}catch{}
  tone(win?220:120,win?880:30,1);
- panel('end','<small>'+(win?'LEVEL CLEAR':'GAME OVER')+'　 /　 পুরান ঢাকা</small><h2>'+(win?'বেঁচে ফিরেছ!':'বুড়িপিশাচ ধরে ফেলেছে')+'</h2><p>'+names[hero]+'　·　'+bn(Math.floor(meters))+' মিটার<br>স্কোর '+bn(score)+'　 /　 সেরা '+bn(best)+'</p><p>'+(win?'ফটকের ওপারে ভেসে এল ট্রেনের হুইসেল। নীলার রেডিওতে কেউ বলল, “শেষ ট্রেনটা ধরুন।”':'কমলা বাধা এড়িয়ে সবুজ পথ ধরে এগোও।')+'</p><button class="primary" onclick="start()">আবার খেলো</button> <button onclick="home()">মেনু</button>',win?portraits[hero]:boss)
+ panel('end','<small>'+(win?'LEVEL CLEAR':'GAME OVER')+'　 /　 পুরান ঢাকা</small><h2>'+(win?'বেঁচে ফিরেছ!':'বুড়িপিশাচ ধরে ফেলেছে')+'</h2><p>'+names[hero]+'　·　'+bn(Math.floor(meters))+' মিটার<br>স্কোর '+bn(score)+'　 /　 সেরা '+bn(best)+'</p><p>'+(win?'ফটকের ওপারে ভেসে এল ট্রেনের হুইসেল। নীলার রেডিওতে কেউ বলল, “শেষ ট্রেনটা ধরুন।”':'কমলা বাধা এড়িয়ে সবুজ পথ ধরে এগোও।')+'</p><button class="primary" onclick="start()">আবার খেলো</button> <button onclick="route()">সব অধ্যায়</button> <button onclick="home()">মেনু</button>',win?portraits[hero]:boss)
 }
 function act(key){
  if(state==='gate'&&key==='seal'){
@@ -487,13 +492,15 @@ function act(key){
 }
 function pauseGame(){
  if(state==='paused'){if(pausedFrom==='fight')return resumeBattle();state=pausedFrom;hud();if(state==='gate')el('art').style.backgroundImage='url('+boss+')'}
- else if(state==='fight'){pausedFrom=state;panel('paused','<h2>বিরতি</h2><button class="primary" onclick="resumeBattle()">চালিয়ে যাও</button> <button onclick="home()">মেনু</button>')}else if(state==='run'||state==='gate'){pausedFrom=state;panel('paused','<h2>বিরতি</h2><button class="primary" onclick="pauseGame()">চালিয়ে যাও</button> <button onclick="home()">মেনু</button>')}
+ else if(state==='fight'){pausedFrom=state;panel('paused','<h2>বিরতি</h2><button class="primary" onclick="resumeBattle()">চালিয়ে যাও</button> <button onclick="route()">সব অধ্যায়</button> <button onclick="home()">মেনু</button>')}else if(state==='run'||state==='gate'){pausedFrom=state;panel('paused','<h2>বিরতি</h2><button class="primary" onclick="pauseGame()">চালিয়ে যাও</button> <button onclick="route()">সব অধ্যায়</button> <button onclick="home()">মেনু</button>')}
 }
 el('pause').onclick=pauseGame;
 document.onvisibilitychange=()=>{if(document.hidden&&['run','gate','fight'].includes(state))pauseGame()};
 el('keys').onpointerdown=e=>{const b=e.target.closest('button');if(b){e.preventDefault();state==='fight'?command(b.dataset.key):act(b.dataset.key)}};
 const controls={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',ArrowDown:'duck',KeyS:'duck'};
 onkeydown=e=>{
+ if(e.code==='KeyC'&&!e.repeat&&['run','gate','fight','paused','home','reel','won','lost','end','choose'].includes(state)){e.preventDefault();route();return}
+ 
  if(state==='reel'&&e.code==='Space'){e.preventDefault();fight();return}if(state==='fight'&&['Space','KeyR'].includes(e.code)){e.preventDefault();if(!e.repeat)command(e.code==='Space'?'fire':'reload');return}if(e.repeat)return;
  if(e.code==='KeyP'||e.code==='Escape')pauseGame();
  if(['run','gate'].includes(state)&&(controls[e.code]||e.code==='Space')){
@@ -663,7 +670,7 @@ let reel=0,duo=[];
 function beginReel(){
  cast.clear();backdrop();field.hidden=true;state='reel';reel=0;
  duo=[actor(-hero-1),actor(14+level)];
- panel('reel','<small>অধ্যায় '+bn(level+1)+'　 /　 '+chapters[level][0]+'</small><h2>'+chapters[level][1]+'</h2><p>'+chapters[level][3]+'</p><button class="primary" onclick="fight()">লড়াই শুরু　→</button>');noise(2,320,.5);tone(125,32,2);playReel(0)
+ panel('reel','<small>অধ্যায় '+bn(level+1)+'　 /　 '+chapters[level][0]+'</small><h2>'+chapters[level][1]+'</h2><p>'+chapters[level][3]+'</p><button class="primary" onclick="fight()">লড়াই শুরু　→</button> <button onclick="route()">সব অধ্যায়</button>');noise(2,320,.5);tone(125,32,2);playReel(0)
 }
 function playReel(dt){
  reel+=dt;let r=Math.min(1,reel/4);
@@ -688,7 +695,7 @@ function victory(dt){
 }
 function gallery(i=0){
  const photos=[...portraits,...foes,...bosses],labels=[...names,...enemyNames,...chapters.map(c=>c[1])];
- panel('gallery','<small>চরিত্র　'+bn(i+1)+' / ৩০</small><h2>'+labels[i]+'</h2><img style="display:block;max-width:100%;max-height:55vh;margin:auto" id="sheet"><br><button onclick="gallery('+(i+29)%30+')">← আগের</button> <button onclick="gallery('+(i+1)%30+')">পরের →</button> <button onclick="home()">মেনু</button>');
+ panel('gallery','<small>চরিত্র　'+bn(i+1)+' / ৩০</small><h2>'+labels[i]+'</h2><img style="display:block;max-width:100%;max-height:55vh;margin:auto" id="sheet"><br><button onclick="gallery('+(i+29)%30+')">← আগের</button> <button onclick="gallery('+(i+1)%30+')">পরের →</button> <button onclick="route()">সব অধ্যায়</button> <button onclick="home()">মেনু</button>');
  el('sheet').src=photos[i]
 }
 const hands=new T.Scene(),eye=new T.PerspectiveCamera(61,1,.01,5);
