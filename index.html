@@ -273,7 +273,7 @@ function paintStreet(g,w,h,mx,my,eyeX,eyeY,focus){
 }
 
 function backdrop(){
- skyTex.needsUpdate=true;
+ skyTex.repeat.set(1,1);skyTex.offset.set(0,0);skyTex.needsUpdate=true;
  W=field.width=sky.width=Math.round(800*innerWidth/innerHeight);H=field.height=sky.height=800;
  const g=sky.getContext('2d'),tint=chapters[level][5]||"#336877",water=[2,3,4,6,9].includes(level);
  if(coverScene(g))return;
@@ -311,7 +311,7 @@ function sendWave(big){
  const hp=big?(gun[2]===5?15:gun[2]===3?13:gun[1]===24?25:10)+Math.floor(level/3):gun[1]===24?3:gun[2]===3?2:1;
  for(let i=0;i<count;i++){
   const rank=(i+wave)%count;
-  units.push({big,hp,max:hp,id:big?14+level:ids[((wave-1)*pack+i)%ids.length],slot:lanes[i],row:wave,
+  units.push({big,hp,max:hp,id:big?14+level:ids[((wave-1)*pack+i)%ids.length],slot:lanes[i],row:wave,entry:clock,
    p:big?0:wave===1?.08+rank*.061:-.03-i*.061,speed:big?1:.89+rank*.031,blink:0})
  }
  if(big)tone(105,37,1.2);else noise(.4,380,.16)
@@ -456,7 +456,7 @@ function tickBattle(dt){
  finish9-=dt;if(finish9<=0){finish9=0;cleared(100*kills+250*life+1000);return}
  }else if(!units.length&&delay<=0)sendWave(big);
  else if(!big&&wave<3&&units.length&&units.length<=Math.floor(pack/2)&&clock-feed9>.38)sendWave(false);
- ctx.clearRect(0,0,W,H);
+ moveRail();ctx.clearRect(0,0,W,H);
  for(let j=0;j<31;j++){ctx.fillStyle='#ffc18788';ctx.fillRect((j*73+clock*9)%W,800-(j*137+clock*21)%800,2,2)}
  for(let u of units){
  u.p+=dt*u.speed/(u.big?6.8:7.6-level*.155);u.blink=Math.max(0,u.blink-dt);
@@ -475,6 +475,15 @@ function tickBattle(dt){
  u.h=u.big?305+u.p*161:narrow?Math.min((back?127:150)+u.p*75,W/cols*1.64):Math.min(158+u.p*189,W/cols*1.59);
  if(!u.big){u.y-=(1-depth)*(narrow?52:72);u.h*=.63+.37*depth}
  if(u.big&&[2,4].includes(level))u.h*=.78;
+ const age=clock-u.entry;
+ const edge=!u.big&&(pos===0||pos===cols-1);
+ const enter=1-sat9(age/(edge?.83:1.18));
+ const rush=sat9((u.p-.72)/.25)**2;
+ if(edge)u.x+=(pos===0?-1:1)*W*.124*enter**2;
+ u.x+=(-rail.x*W*.52+(W*.5-u.x)*rush*.21);
+ u.y+=rail.y*H+22*rush;
+ u.h*=(1+.065*(u.row-1)+rush*.34)*(1-(edge?.09:.26)*enter);
+ if(narrow)u.h=Math.min(u.h,back?216:261);
  u.w=u.h*([16,18].includes(u.id)?1.04:u.big?.66:.435);
  if(u.w>W*.82){u.h*=W*.82/u.w;u.w=W*.82}
  ctx.save();ctx.translate(u.x,u.y+1);ctx.scale(u.w*.84,u.h*.044);
@@ -500,7 +509,7 @@ function portableRenderer(){
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d'),data={render:{frame:0}};
  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
  function road(w,h){
-  let mx=w/2,my=h*.43,eyeX=camera.position.x,eyeY=camera.position.y,focus=chase.visible?h*.5/Math.tan(camera.fov*Math.PI/360):Math.min(w*.78,h*.73);
+  let mx=w/2,my=h*(chase.visible?(camera.aspect<1?.39:.355):.43),eyeX=camera.position.x,eyeY=camera.position.y,focus=chase.visible?h*.5/Math.tan(camera.fov*Math.PI/360):Math.min(w*.78,h*.73);
   let grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#071322');grad.addColorStop(.43,'#527989');grad.addColorStop(.46,'#1c343e');grad.addColorStop(1,'#040b11');rect(0,0,w,h,grad);
   if(frontage.naturalWidth)paintStreet(g,w,h,mx,my,eyeX,eyeY,focus);else for(let j=36;j>=0;j--){
    let z=1+j*3-meters%3;if(z<.15)continue;
@@ -533,7 +542,10 @@ function portableRenderer(){
  function render(scene,cam){
   data.render.frame++;let w=canvas.width,h=canvas.height;
   if(scene===world){road(w,h);if(!chase.visible)return;scene=chase}
-  if(scene===stage)g.drawImage(sky,0,0,w,h);
+  if(scene===stage){
+  if(state==='fight')g.drawImage(sky,sky.width*skyTex.offset.x,sky.height*(1-skyTex.repeat.y-skyTex.offset.y),sky.width*skyTex.repeat.x,sky.height*skyTex.repeat.y,0,0,w,h);
+  else g.drawImage(sky,0,0,w,h)
+ }
   scene.updateMatrixWorld();cam.updateMatrixWorld();
   const f=h*.5/Math.tan(cam.fov*Math.PI/360),parts=[];
   scene.traverseVisible(o=>{
@@ -674,6 +686,14 @@ function resetChase(){
  athlete.root.rotation.y=Math.PI;
  const h=hero===3||hero===4?.90:1;
  athlete.body.scale.setScalar(h);
+ stepWidth=h*[.76,.72,.79,.765,.765,.72,.76][hero];
+ stepTime=stepFrom=stepTo=queuedSteps.length=0;
+ pursuer=actor(14);chase.add(pursuer.root);
+ pursuer.body.traverse(o=>{if(o.geometry===skull)o.material=hairMats.get(0x8c8278)||o.material});
+ witchX=camera.aspect<1?.65:1;witchGap=camera.aspect<1?1.76:2.14;
+ const flame=new T.PointLight(0xff4818,2.9,3.25);
+ flame.position.set(.4,1.26,-.65);pursuer.root.add(flame);
+
  athlete.body.traverse(o=>{
   if(!o.isMesh)return;
   const a=o.geometry;
@@ -699,20 +719,66 @@ function syncBarriers(i){
  }
  previousIndex=i;
 }
+let pursuer,witchX,witchGap,stepWidth,stepTime=0,stepFrom=0,stepTo=0;
+const queuedSteps=[];
+function sideStep(delta){
+ const next=Math.max(-3,Math.min(3,lane+delta));
+ if(next===lane)return;
+ lane=next;queuedSteps.push(lane);
+}
+function travel(dt,gate){
+ if(gate){queuedSteps.length=stepTime=0;runnerX*=Math.exp(-dt*4);return}
+ if(!stepTime&&queuedSteps.length){
+  stepFrom=runnerX;stepTo=queuedSteps.shift()*stepWidth;stepTime=.245
+ }
+ if(stepTime){
+  stepTime=Math.max(0,stepTime-dt);
+  const t=1-stepTime/.245;
+  runnerX=stepFrom+(stepTo-stepFrom)*t*t*(3-2*t)
+ }
+}
+function chaseWitch(dt,gate,portrait){
+ const reach=gate?1:sat9((3-life)*.29+shake*1.38+.09*Math.sin(meters*.35));
+ const gap=gate?Math.max(.79,remaining*.235):(portrait?1.76:2.14)-reach*.93+.115*Math.sin(meters*.5);
+ witchGap+=(gap-witchGap)*(1-Math.exp(-dt*4));
+ const offset=(portrait?.68:1.03)*(1-reach*.68);
+ const side=runnerX>.6?-1:1;
+ const desired=Math.max(-2.26,Math.min(2.26,runnerX*.65+side*offset+.13*Math.sin(meters*.55)));
+ witchX+=(desired-witchX)*(1-Math.exp(-dt*3.3));
+ const t=meters*.316+(gate?6-remaining:0);
+ pursuer.root.position.set(witchX,.056,-meters+witchGap);
+ pursuer.root.rotation.y=Math.PI+Math.atan2(witchX-runnerX,witchGap)*.81;
+ pursuer.animate(t,.62+.32*reach);
+ pursuer.hunt(t,reach);
+}
+const rail={x:0,y:0,z:1,last:0};
+function moveRail(){
+ const t=sat9((clock-feed9)/1.33),ease=t*t*(3-2*t),side=wave%2?1:-1;
+ const push=1+.074*wave+.067*ease+(kills>=total?.08:0);
+ const blend=clock===0?1:1-Math.exp(-Math.max(0,clock-rail.last)*7);
+ rail.last=clock;
+ rail.z+=(push+.009*Math.cos(clock*2.2)-rail.z)*blend;
+ rail.x+=(side*(.014+.013*wave)*(ease*2-1)+.006*Math.sin(clock*1.78)-rail.x)*blend;
+ rail.y=.005*Math.sin(clock*5.4)+impact*.016*Math.sin(clock*70);
+ skyTex.repeat.set(1/rail.z,1/rail.z);
+ skyTex.offset.set((1-1/rail.z)*.5+rail.x,(1-1/rail.z)*.5+rail.y)
+}
+
 function followRunner(dt){
  syncBarriers(index);
- const gate=state==='gate',dest=gate?0:lane*1.84,turn=dest-runnerX;
- runnerX+=turn*(1-Math.exp(-dt*14));
+ const gate=state==='gate';
+ travel(dt,gate);
+ const turn=stepTime?(stepTo-stepFrom)*Math.sin(Math.PI*stepTime/.245):0;
  const air=gate?0:Math.sin(Math.PI*jump/.95),low=gate?0:Math.min(1,duck*6,(1.1-duck)*6);
  const phase=meters*1.66;
  athlete.runPose(phase,air,low,turn,gate);
  athlete.root.position.set(runnerX,.045,-meters);
  athlete.root.rotation.y=Math.PI-Math.max(-.48,Math.min(.48,turn*.32));
- const portrait=camera.aspect<1;
- camera.position.x+=((runnerX*(portrait?.81:.6))-camera.position.x)*(1-Math.exp(-dt*8));
- camera.position.y=(portrait?2.55:2.72)+.27*air-.14*low+.021*Math.sin(phase*2);
- camera.position.z=-meters+(portrait?3.55:4.58);
- camera.rotation.set(portrait?-.135:-.129,0,shake*Math.sin(meters*17)*.1);
+ const portrait=camera.aspect<1;chaseWitch(dt,gate,portrait);
+ camera.position.x+=((runnerX*(portrait?.68:.56))-camera.position.x)*(1-Math.exp(-dt*8));
+ camera.position.y=(portrait?3.31:3.52)+.27*air-.14*low+.021*Math.sin(phase*2);
+ camera.position.z=-meters+(portrait?4.72:6.05);
+ camera.rotation.set(portrait?-.201:-.195,0,shake*Math.sin(meters*17)*.1);
 }
 
 function start(){
@@ -731,8 +797,8 @@ function act(key){
   tone(180,65,.17);if(++shut===5)finish(true);return
  }
  if(state!=='run')return;
- if(key==='left')lane=-1;
- if(key==='right')lane=1;
+ if(key==='left')sideStep(-1);
+ if(key==='right')sideStep(1);
  if(key==='jump'&&!jump){jump=.95;duck=0;tone(150,390,.25)}
  if(key==='duck'){duck=1.1;jump=0;tone(240,90,.18)}
 }
@@ -757,17 +823,21 @@ const help={left:'←  বাঁয়ে যাও',right:'ডানে যাও 
 function update(dt){
  if(state==='run'){
   let step=Math.floor(meters/2);meters+=dt*(5+meters*.006);if(step!==Math.floor(meters/2)&&!jump)noise(.14,510,.18);
+  if(Math.floor((meters+.92)/2)!==Math.floor((meters+.92-dt*(5+meters*.006))/2)){
+   noise(.1,249,.055+(3-life)*.026)
+  }
   jump=Math.max(0,jump-dt);duck=Math.max(0,duck-dt);
   const next=events[index];
   let prompt='ঘাটের দিকে দৌড়াও';
   if(next){
    const gap=next.at-meters;
-   if(gap<12){
+   if(gap<13.6){
     const vertical=['jump','duck'].includes(next.kind);
-    prompt=help[next.kind]+(vertical?(gap>3.9?' · প্রস্তুত':' · এখন!'):'')
+    const left=next.kind==='left',steps=left?2+lane:2-lane;
+    prompt=vertical?help[next.kind]+(gap>3.9?' · প্রস্তুত':' · এখন!'):steps>0?(left?'← বাঁয়ে ':'ডানে ')+bn(steps)+' কদম'+(left?'':' →'):((left?runnerX> -1.21:runnerX<1.21)?'পাশে সরছ…':'✓ পথ খালি')
    }
    if(gap<=0){
-    const pass=next.kind==='jump'?jump>0:next.kind==='duck'?duck>0:next.kind==='left'?lane<0:lane>0;
+    const pass=next.kind==='jump'?jump>0:next.kind==='duck'?duck>0:next.kind==='left'?runnerX<=-1.21:runnerX>=1.21;
     if(!pass){life--;shake=.38;tone(105,32,.45)}else tone(310,520,.12);
     index++;if(!life){finish(false);return}
    }
@@ -1084,7 +1154,21 @@ function human(id,root,body,coat,skin,woman,big,friendly,hot){
  }
  wardrobe(body,id,skirt);
  const clamp=x=>Math.min(1,Math.max(0,x));
- return {root,body,runPose(t,air,low,turn,gate){
+ return {root,body,hunt(t,reach){
+ const phase=t*9.6;
+ hips.position.y=.906+.05*Math.cos(phase*2);
+ spine.rotation.x=.34+.25*reach;
+ head.rotation.x=-.31+.065*Math.sin(phase);
+ if(drape){drape.scale.z=1.34;drape.rotation.x=.15+.1*Math.sin(phase)}
+ for(const {s,arm,elbow,hand,leg,knee,foot} of bones){
+  const a=phase+(s<0?Math.PI:0);
+  leg.rotation.x=-.57*Math.cos(a)-.45;
+  knee.rotation.x=.33+.98*Math.max(0,-Math.sin(a));foot.rotation.x=-leg.rotation.x-knee.rotation.x;
+  arm.rotation.x=-1.27+.41*Math.cos(a)-reach*.48;
+  arm.rotation.z=s*(.66+.18*Math.sin(a)-.23*reach);
+  elbow.rotation.x=-.64+.22*Math.sin(a)+reach*.33;hand.rotation.x=.35
+ }
+},runPose(t,air,low,turn,gate){
  const stride=gate?0:(1-air)*(1-low),beat=Math.cos(t),sway=Math.sin(t);
  body.position.y=air*1.19;
  hips.position.set(.036*sway*stride,.947+.052*Math.cos(2*t)*stride-.51*low,.03);
@@ -1215,7 +1299,7 @@ function renderCast(){
  if(!u.rig)u.rig=actor(u.id);
  let a=u.rig,d=f*2.1/u.h;
  a.root.position.set((u.x-W/2)*d/f,(400-u.y)*d/f,-d);
- a.root.rotation.y=-Math.atan((u.x-W/2)/f);const flinch=Math.sin(Math.PI*u.blink/.19);
+ a.root.rotation.y=-Math.atan((u.x-W/2)/f)+(u.big?0:Math.sign(W/2-u.x)*.79*Math.max(0,1-(clock-u.entry)*1.4));const flinch=Math.sin(Math.PI*u.blink/.19);
  a.root.rotation.x=-flinch*.09;a.root.rotation.z=-(u.side||1)*flinch*.085;
  a.animate(clock+u.slot*.225,u.p,false,flinch*.7)
  }
