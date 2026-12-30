@@ -17,14 +17,6 @@ function init15(){
  fire15=0;life=max;equip15(starter15())
 }
 const say15=(msg,d=2)=>{kit15.notice=msg;kit15.ttl=d}
-const buttons15=[['dodge','D','সরো','Dodge'],['flare','F','আলো','Flare'],['kit','H','ওষুধ','Heal'],['skill','Q','শক্তি','Skill'],['swap','X','বদল','Swap'],['reload','R','লোড','Load'],['fire','Space','আঘাত','Attack']]
-function combatKeys15(){
- el('keys').innerHTML=buttons15.map(([k,key,b,e])=>'<button '+(k==='fire'?'class="primary"':'')+' data-key="'+k+'">'+tr(b,e)+' <span>'+key+'</span></button>').join('')
-}
-addEventListener('keydown',e=>{
- const k=buttons15.slice(0,5).find(a=>'Key'+a[1]===e.code)
- if(state==='fight'&&k&&!e.repeat)command(k[0])
-})
 function use15(c){
  const k=kit15
  if(c==='swap'&&!cool&&!reloading){
@@ -40,7 +32,7 @@ function use15(c){
  if(hero===1){reloading=cool=0;ammo=gun[1]}
  if(hero===3){k.kits++;k.energy=100}
  if(hero===4){k.stun=5;k.fog=0;fire15=6}
- if(hero===2||hero===0){units.forEach(u=>u.p=Math.max(.01,u.p-.29));k.stun=1.45}
+ if(hero===2||hero===0){units.forEach(u=>repel16(u));k.stun=1.45}
  say15(skill15());tone(180,720,.33)
  }
 }
@@ -53,14 +45,14 @@ function heroTick15(dt){
 }
 function info15(){
  const k=kit15
- el('info15').textContent=(k.ttl?k.notice+'   ':'')+'⚡ '+Math.floor(k.energy)+'    F × '+k.flares+'    H × '+k.kits+'    Q '+(k.ability?Math.ceil(k.ability):'✓')
+ el('info15').textContent=(k.ttl?k.notice+'   ':'')+'⚡ '+Math.floor(k.energy)+'    Q × '+k.flares+'    H × '+k.kits+'    X '+(k.ability?Math.ceil(k.ability):'✓')
  if(melee15())el('distance').textContent=gun[0]
 }
 const selectBase15=selectHero
 selectHero=function(i=hero){
  selectBase15(i)
  const d=document.createElement('div')
- d.innerHTML='<small>'+guns[starter15()][0]+'　 /　 Q · '+skill15()+'</small>'
+ d.innerHTML='<small>'+guns[starter15()][0]+'　 /　 X · '+skill15()+'</small>'
  if(hero>=5){
  d.innerHTML+='<details open><summary>'+tr('চরিত্র সাজাও','Customize')+'</summary>'+[['build','গড়ন','Build',.82,1.24,.02],['tone','ত্বক','Skin',.72,1.28,.02],['hair','চুল','Hair',.7,1.2,.05],['tint','পোশাক','Tint',0,360,1],['health','স্বাস্থ্য','HP',0,4,1],['power','শক্তি','Power',0,4,1]].map(([k,b,e,m,x,s])=>'<label>'+tr(b,e)+' <input id="c'+k+'" type=range min="'+m+'" max="'+x+'" step="'+s+'" value="'+custom15[k]+'" oninput="adjust15(\''+k+'\',+this.value)"><output>'+custom15[k]+'</output></label>').join('')+'<select onchange="custom15.weapon=+this.value;storeGame();selectHero(hero)">'+[1,2,5,6].map(n=>'<option value="'+n+'" '+(custom15.weapon===n?'selected':'')+'>'+guns[n][0]+'</option>').join('')+'</select> '+menuButton('studio(hero)','৩ডি','3D')+'</details>'
  }
@@ -93,21 +85,21 @@ function drawTool15(){
  firearm.rotation.set(-.42-swing,.16,.17+1.18*swing)
  renderer.autoClear=false;renderer.clearDepth();renderer.render(hands,eye);renderer.autoClear=true
 }
-function gear15(a,id){
+function gear15(a,id,override){
  if(id>=0)return
  const hand=a.bones[1].hand
- const tool=[5,1,2,6,1,custom15.weapon,custom15.weapon][-id-1]
- const grip=pivot(hand,0,-.072,.036)
+ const tool=override||[5,1,2,6,1,custom15.weapon,custom15.weapon][-id-1]
+ const grip=pivot(hand,0,-.072,.036);a.grip=grip;a.tool=tool
  grip.rotation.x=1.13
  if(tool>=5){tool15(grip,tool);return}
- const len=tool===2?.56:.164
+ const len=tool===2?.56:tool===3?.65:tool===4?.96:.164
  tube12(grip,[0,-.071,0],[0,.064,0],.021,.024,0x392a23)
  tube12(grip,[0,.054,-.064],[0,.054,len],.025,.019,0x353c44,true)
- if(tool===2){
+ if(tool===2||tool===3||tool===4){
  tube12(grip,[0,.019,.18],[0,.019,.37],.032,.033,0x765033)
  tube12(grip,[0,.036,-.057],[0,.067,-.279],.024,.061,0x493126)
  }else shape(grip,block,0x262e37,0,.047,.038,.045,.06,.214)
- if(id===-5){
+ if(id===-5&&!a.light16){a.light16=true;
  const beam=a.bones[0].hand
  tube12(beam,[0,-.07,-.068],[0,-.07,.152],.021,.037,0x39404d,true)
  shape(beam,oval,0xfff0cd,0,-.07,.15,.065,.065,.012,true)

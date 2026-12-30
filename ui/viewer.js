@@ -36,15 +36,14 @@ window.addEventListener('dragover',e=>e.preventDefault())
 window.addEventListener('drop',e=>{e.preventDefault();if(state==='studio')drop15(e.dataTransfer.files[0])})
 function poseView15(dt,t,strike){
  if(imported15){imported15.update(dt,wet15.value,Object.fromEntries(Object.entries(expressions15).map(([k,v])=>[k.replaceAll('_','').toLowerCase(),v])));return}
- const p=pose15,a=model,v=Math.min(1,t*2),sin=Math.sin(t*5),rate={idle:.06,run:1.55,sprint:1.95,aim:.09,crouch:.44}[p]||1
- const bones=a.bones||[],parts=bones.flatMap(b=>[b.leg,b.arm,b.elbow,b.foot,b.knee]),rot=parts.map(o=>o.quaternion.clone())
- a.animate(t*rate,p==='attack'?.84+.16*sin:strike,showAction&&stageIndex<7,['hit','stagger'].includes(p)?Math.abs(sin):0)
- a.body.rotation.z=p==='dodge'?Math.PI*2*v:p==='stagger'?.22*sin:p==='death'?1.53*v:0
- a.body.position.x=p==='strafe'?.31*sin:0
- if(p==='death')a.collapse?.(v,1,0)
- for(const b of bones){
- if(p==='crouch'){a.hips.position.y-=.16;b.leg.rotation.x=-.9;b.knee.rotation.x=1.71;b.foot.rotation.x=-.81}
- if(p==='aim'||p==='reload'||p==='attack'){b.arm.rotation.x=-1.18+(p==='attack'?.89*sin:0);b.elbow.rotation.x=p==='reload'?-.96+.6*sin:-.32}
- }
- parts.forEach((o,i)=>o.quaternion.slerp(rot[i],Math.exp(-dt*21)))
+ const p=pose15,a=model,v=ease16(t*1.85),run=p==='run'||p==='sprint',moving=run||p==='walk'||p==='strafe'
+ a.animate(t,p==='attack'?.75+.25*strike16(t%1):strike,showAction&&stageIndex<7,['hit','stagger'].includes(p)?Math.exp(-4*t)*Math.sin(t*13):0)
+ if(!a.bones)return
+ if(a.grip)a.grip.rotation.set(1.13,0,0)
+ a.body.rotation.z=p==='dodge'?Math.PI*2*v:p==='stagger'?.24*Math.sin(t*9)*Math.exp(-3*t):p==='death'?1.53*v:0
+ a.body.position.x=p==='strafe'?.26*Math.sin(t*3):0
+ if(!showAction&&stageIndex<7)locomote16(a,t*(run?11:5.6),moving&&p!=='strafe'?1:0,p==='strafe'?1:0,0,run?1:0,p==='crouch'?4.5:0,t)
+ if(p==='death')a.collapse(v,1,0)
+ if(['aim','reload','attack'].includes(p))stance16(a,p,t,p==='attack'?Math.max(0,Math.sin((t%1-.34)*11))**3:0,p==='reload'?Math.sin(t*2)**2:0)
+ blend16(a,p,dt);clothStep16(a,dt,moving?run?5:1.5:0,0)
 }

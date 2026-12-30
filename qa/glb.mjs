@@ -12,9 +12,11 @@ export async function glbTest(page,assert){
  return ok
  })
  assert(result,'GLB import')
+ console.log('GLB loaded')
  await page.evaluate(()=>{selectHero(5);editFace12(5)})
  await page.locator('#selfie12 input[type=file]').setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64')})
- await page.locator('#selfie12 .primary').click({timeout:5000})
+ console.log('test portrait selected')
+ await page.waitForFunction(()=>!el('selfie12').querySelector('.primary').disabled,null,{polling:60,timeout:6000});await page.evaluate(()=>el('selfie12').querySelector('.primary').click())
  assert(await page.evaluate(()=>faces12.has(5)&&!!localStorage.nishiFace5))
  await page.evaluate(()=>{localStorage.removeItem('nishiFace5');setFace12(5,null);switch15();route()})
  assert((await page.locator('#panel').innerText()).includes('Select chapter'))

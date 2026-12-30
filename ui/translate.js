@@ -4,8 +4,7 @@ const pairs15=[
  ...chapters.flatMap((c,i)=>[[c[0],enPlaces15[i]],[c[3],lore15[i][3]]]),
  ...guns.slice(1).map((g,i)=>[g[0],['Pistol','Shotgun','AK-47','Tank','Axe','Crowbar'][i]]),
  ...Object.entries({
- 'চার ধাপ। প্রতি ধাপে তিন দল। সব পেরোলেই বস। শত্রুতে ট্যাপ করো বা Space চাপো। R দিয়ে রিলোড।':'Four stages, three waves each, then the boss. Tap or press Space. R reloads.',
- '← → পথ বদলাও　 ↑ লাফ　 ↓ নিচু হও':'← → Step　 ↑ Jump　 ↓ Duck','দৌড় শুরু হবে নিজে থেকেই। তিনবার ধাক্কা খেলে শেষ।':'Run automatically. Three collisions end the chase.',
+ 'চার ধাপ। প্রতি ধাপে তিন দল। সব পেরোলেই বস। শত্রুতে ট্যাপ করো বা F চাপো। R দিয়ে রিলোড।':'Four stages, three waves each, then the boss. Tap or press F. R reloads.',
  'দৌড় শুরু':'Run','লড়াই শুরু':'Fight','এগিয়ে যাও':'Proceed','সব অধ্যায়':'All chapters','অধ্যায় বেছে নাও':'Select chapter','অধ্যায়':'Chapter','যেকোনো অধ্যায় খেলতে পারো। ✓ মানে জিতেছ।':'All chapters open. ✓ Cleared.',
  'মেনু':'Menu','বিরতি':'Paused','চালিয়ে যাও':'Continue','রাত এখনো বাকি':'The night continues','আবার খেলো':'Retry','শত্রু ঠেকিয়েছ':'Stopped ','টি। Space দিয়ে কাছের শত্রুকে আগে মারো।':' enemies. Space targets the nearest threat.',
  'সেলফি বদলাও':'Change selfie','সেলফি দিয়ে মুখ বসাও':'Use selfie','ছবি মুছো':'Remove','নিজের মুখ বসাও':'Use your face','মুখ বসাও':'Apply','ছবির মাপ':'Scale','সামনে তাকানো ছবি বেছে নাও। ছবি টেনে চোখ দুটো দাগের সঙ্গে মেলাও।':'Choose a portrait and align your eyes with the guides.','ছবি এই ব্রাউজারেই থাকবে। সার্ভারে পাঠানো হবে না।':'Your photo stays in this browser.','শুধু কাটা অংশটুকু এই ব্রাউজারে সেভ হবে।':'Only the crop is saved locally.','ফিরে যাও':'Back','৩ডিতে দেখো':'View 3D','দলের সদস্য':'Survivor','সাধারণ শত্রু':'Enemy','চরিত্রের শিট':'Character sheet','কাস্টম চরিত্র ও সেলফি':'Customize and add selfie','কাছ থেকে':'Close-up','পুরো শরীর':'Full body','হাঁটা':'Walk','আক্রমণ':'Attack','উল্লাস':'Celebrate','চরিত্র':'Character','৩ডি মডেল':'3D model','আগের':'Previous',

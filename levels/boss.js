@@ -51,7 +51,13 @@ function bossHUD15(){
  const x=W*.5,y=W<780?224:202,span=Math.min(W*.72,580),soon=u.next-clock<1.15
  ctx.save();ctx.translate(x,y);ctx.textAlign='center';ctx.fillStyle='#071115e6';ctx.fillRect(-span/2,-32,span,47)
  ctx.font='bold '+Math.min(20,W/25)+'px sans-serif';ctx.fillStyle=soon?'#ff9954':'#fff0d4'
- ctx.fillText((soon?'⚠ ':'')+tr('পর্যায় ','Phase ')+u.phase+' / 3   '+patterns15[level][u.phase-1].split('|')[+prefs.en]+(soon?' · D':'')+(u.shield?'   ◈ '+u.shield:'')+(u.cores?'  ◎ '+u.cores:''),0,-6,span-10)
+ // Draw the warning independently of system color-emoji support.
+ if(soon){
+ ctx.save();ctx.translate(-span/2+16,-14)
+ ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(11,9);ctx.lineTo(-11,9);ctx.closePath();ctx.fill()
+ ctx.fillStyle='#261b11';ctx.fillRect(-1,-5,2,7);ctx.fillRect(-1,4,2,2);ctx.restore()
+ }
+ ctx.fillText(tr('পর্যায় ','Phase ')+u.phase+' / 3   '+patterns15[level][u.phase-1].split('|')[+prefs.en]+(soon?' · C':'')+(u.shield?'   ◈ '+u.shield:'')+(u.cores?'  ◎ '+u.cores:''),0,-6,span-(soon?60:10))
  ctx.fillStyle='#7a4232';ctx.fillRect(-span/2,4,span,7);ctx.fillStyle=u.shield?'#85e8ff':'#e85d1a';ctx.fillRect(-span/2,4,span*u.hp/u.max,7)
  ctx.restore()
  if(u.cores||u.shield){ctx.strokeStyle='#fff6ad';ctx.lineWidth=3;for(let i=0;i<(u.cores||1);i++){ctx.beginPath();ctx.arc(u.x+u.w*(i-1)*.2,u.y-.64*u.h,14,0,7);ctx.stroke()}}
@@ -89,7 +95,6 @@ function leviathan15(a){
  for(const b of bones){
  shape(b.arm,oval,0x7a4232,.056*b.s,0,0,.397,.29,.45).material=grainMaterial12(paint.get(0x7a4232+':false'),'steel')
  for(let j=0;j<4;j++)shape(b.arm,oval,0xa7acac,b.s*(.02+j*.041),.035,.204,.026,.026,.031)
- for(let j=0;j<8;j++)shape(b.elbow,new T.TorusGeometry(.034,.009,5,10),0x5e6465,.068*b.s,-.11-j*.05,.07,.86,1.29,1).rotation.y=j%2*1.4
  }
  spine.scale.set(1.27,1.06,1.25)
 }

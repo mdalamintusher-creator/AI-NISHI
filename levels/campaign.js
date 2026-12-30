@@ -36,7 +36,7 @@ function savePoint15(){
 }
 function loadPoint15(){
  if(checkpoint15){
- sector=checkpoint15.sector;clock=checkpoint15.clock;wave=sector*3;kills=wave*pack;advanced12=sector*6;checkpoint15=null;place12()
+ sector=checkpoint15.sector;clock=checkpoint15.clock;wave=sector*3;kills=wave*pack;checkpoint15=null;place12()
  }
  savePoint15()
 }
@@ -45,8 +45,8 @@ function clear15(score){
  prefs.record[id]={score:Math.max(old?.score||0,score),seconds:Math.min(old?.seconds||Infinity,Math.ceil(clock))}
  prefs.checkpoint=null;storeGame()
 }
-function loot15(x,y){
- if(!kit15.crate||x==null||Math.abs(x-.114*W)>44||Math.abs(y-602)>40)return false
+function loot15(){
+ if(!kit15.crate)return false
  kit15.crate-=hero===3?2:1;tone(140,45,.18)
  if(kit15.crate<=0){
  kit15.crate=0;ammo=gun[1];reloading=0;kit15.kits++
@@ -54,11 +54,4 @@ function loot15(x,y){
  say15('PROJECT NISHI · '+tr(lore15[level][0],lore15[level][2])+' ✓',3)
  }
  return true
-}
-function drawCrate15(){
- if(!kit15.crate||travel12)return
- ctx.save();ctx.translate(.114*W,602);ctx.fillStyle='#1e2220';ctx.fillRect(-37,-26,74,52)
- ctx.strokeStyle='#dab486';ctx.lineWidth=3;ctx.strokeRect(-36,-24,72,48)
- ctx.fillStyle='#e85d1a';ctx.fillRect(-36,-19,72,4)
- ctx.fillStyle='#fff0cf';ctx.textAlign='center';ctx.font='bold 18px monospace';ctx.fillText('N + '+kit15.crate,0,10);ctx.restore()
 }

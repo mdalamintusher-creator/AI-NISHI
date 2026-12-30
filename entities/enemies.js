@@ -18,7 +18,7 @@ function ai15(u,dt){
  if(u.id===3&&u.p>.76&&!u.pulled){
  u.pulled=1;units.forEach(a=>{if(a!==u&&!a.big)a.p+=.06})
  }
- if(u.p>.78&&!u.warned){u.warned=true;say15((tr(menace15,danger15)[u.id]||tr('আক্রমণ','Attack'))+' · D',1.1)}
+ if(u.p>.78&&!u.warned){u.warned=true;say15((tr(menace15,danger15)[u.id]||tr('আক্রমণ','Attack'))+' · C',1.1)}
 }
 function contact15(u){
  const k=kit15
@@ -29,7 +29,7 @@ function contact15(u){
 }
 function projectile15(u,type,offset=0){
  const k=kit15;k.arcs??=[]
- k.arcs.push({x:u.x||W/2,y:u.y-u.h*.5||370,t:0,type,offset})
+ k.arcs.push({tx:player16.x+offset/90,ts:player16.s,x:u.x||W/2,y:u.y-u.h*.5||370,t:0,type,offset})
 }
 function hazard15(dt){
  const k=kit15
@@ -42,7 +42,7 @@ function hazard15(dt){
  ctx.fillStyle=a.type==='ember'?'#ff863a':'#92b3be'
  ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=15
  ctx.beginPath();ctx.arc(a.x*(1-f)+(W/2+a.offset)*f,a.y+(643-a.y)*f-180*Math.sin(f*Math.PI),5+17*f,0,7);ctx.fill()
- if(f>=1&&!fire15&&!k.immune){life=Math.max(1,life-1);impact=.32;k.immune=.61}
+ if(f>=1&&!fire15&&!k.immune&&Math.hypot(a.tx-player16.x,a.ts-player16.s)<1.4){life=Math.max(1,life-1);impact=.32;k.immune=.61}
  }
  k.arcs=k.arcs?.filter(a=>a.t<1)
  ctx.restore()

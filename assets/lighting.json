@@ -1,0 +1,8 @@
+{
+  "name": "Kloppenheim 06",
+  "creator": "Greg Zaal",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/kloppenheim_06",
+  "embedded": "render/sky.js",
+  "format": "RGBE 256x128"
+}

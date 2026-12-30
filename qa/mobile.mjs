@@ -15,9 +15,9 @@ try{
  await p.screenshot({path:'qa/screenshots/mobile-'+label+'.jpg'})
  }
  const status=await p.evaluate(()=>{
- command('dodge');command('flare');command('swap');pauseGame();pauseGame()
+ key16('dodge');command('flare');command('swap');pauseGame();pauseGame()
  const c=state==='fight'&&fire15>0&&kit15.energy<100
- command('fire',W*.114,602);command('fire',W*.114,602)
+ key16('use');key16('use')
  savePoint15();home();continue15()
  return [c,state,prefs.logs.includes(level),kit15.max,sector]
  })

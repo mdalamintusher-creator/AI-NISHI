@@ -8,3 +8,17 @@
 #info15{display:none}.fight #info15{display:block;position:absolute;bottom:16%;left:50%;transform:translateX(-50%);padding:6px 10px;background:#091012bd;font:600 clamp(12px,1.6vw,16px) Arial,sans-serif;width:max-content;max-width:95vw;text-align:center;white-space:pre-wrap}
 #hud.fight #keys{padding:0 2%;bottom:3%;justify-content:center;gap:4px}#hud.fight #keys button{padding:7px 1.3vw;min-width:0;font-size:clamp(11px,1.7vw,17px)}#hud.fight #keys span{font-size:11px;color:#f8d2ac}
 @media(max-height:490px){.fight #info15{bottom:21%}}
+#hud #keys,#hud.fight #keys{left:0;bottom:2.6%;padding:0 2%;width:100%;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#hud #keys button{touch-action:none;user-select:none;min-width:0;pointer-events:auto;background:#0a151bc9;min-height:41px;padding:6px 10px;font:600 14px Arial,sans-serif}
+#hud #keys span{font-size:11px;color:#e9ba92}#hud #keys [data-key=fire]{background:#b64818ed;color:white}
+.pad16,.act16{display:grid;gap:4px;grid-template-columns:repeat(3,minmax(42px,1fr))}
+.pad16 [data-key=up]{grid-column:2}.pad16 [data-key=left]{grid-column:1}
+#hud #keys .pad16 button{font-size:21px;padding:4px 9px}
+.controls16 p,#explain16{font-size:14px;margin:9px 0}
+#hud #info15,#hint16{display:block;position:absolute;left:50%;transform:translateX(-50%);font-size:14px;padding:5px 9px;background:#081217bd;text-align:center;width:max-content;max-width:94vw}
+#hud #info15{bottom:6%}#hint16{top:4%}#hint16[hidden]{display:none}
+#hud #guide{top:11%;font-size:clamp(14px,1.7vw,19px);padding:7px 12px}
+@media(min-width:970px) and (pointer:fine){.pad16{visibility:hidden}.act16{display:flex;gap:4px}#hud #info15{bottom:13%}}
+@media(max-width:969px){#hint16{top:17%;font-size:12px}#hud #info15{bottom:calc(3% + 146px)}#hud #keys button{padding:4px 6px;font-size:12px}.pad16,.act16{grid-template-columns:repeat(3,minmax(37px,1fr));gap:3px}}
+@media(max-height:520px){#hint16{display:none!important}#hud #guide{top:4%;max-width:44vw;white-space:normal}#hud #info15{bottom:3%;max-width:38vw;font-size:12px}#hud #keys button{min-height:35px}}
+#scene canvas{filter:contrast(1.055) saturate(.94) brightness(1.025)}

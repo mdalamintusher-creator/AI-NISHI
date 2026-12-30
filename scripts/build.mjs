@@ -11,7 +11,8 @@ for(let dir of ['core','data','render','rig','anim','entities','levels','audio',
  }else if(f.endsWith('.js'))extra+=read(dir+'/'+f)+';\n'
 }
 const patch=(from,to)=>{if(!src.includes(from))throw Error(from);src=src.replace(from,()=>to)}
-for(let f of fs.readdirSync('scripts').sort())if(f.endsWith('.patch.mjs'))(await import('./'+f)).default(patch)
+const range=(a,b,s)=>{const i=src.indexOf(a),j=src.indexOf(b,i+1);if(i<0||j<0)throw Error(a+" to "+b);src=src.slice(0,i)+s+src.slice(j)}
+for(let f of fs.readdirSync('scripts').sort())if(f.endsWith('.patch.mjs'))(await import('./'+f)).default(patch,range)
 patch('home();requestAnimationFrame(frame)',extra+'launch15();requestAnimationFrame(frame)')
 patch('</style>',read('ui/game.css')+'</style>')
 for(let [,code] of src.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new Function(code)
