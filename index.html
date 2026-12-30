@@ -183,7 +183,7 @@ const guns=[null,['পিস্তল',8,1,.22,1.1],['শটগান',4,3,.56,1
 let level=0,save={open:0,scores:{},who:0},persist=true;
 try{save=JSON.parse(localStorage.getItem('nishiCampaign2'))||save;hero=save.who}catch{persist=false}
 function home(){
- if(typeof meters!=="undefined"){meters=lane=jump=duck=0;camera.position.set(0,1.56,0);renderer.render(world,camera)}
+ if(typeof meters!=="undefined"){chase.visible=false;syncBarriers(0);camera.rotation.set(0,0,0);meters=lane=jump=duck=0;camera.position.set(0,1.56,0);renderer.render(world,camera)}
  el('battle').hidden=true;el('flash').style.opacity=0;
  panel('home','<small>বাংলাদেশ　 /　 ২০৫০</small><h1>NISHI</h1><div class="subtitle">THE LAST SURVIVOR</div><p>প্রকৃতি যখন প্রতিশোধ নেয়।</p><button class="primary" onclick="choose('+save.open+')">'+(save.open?'চালিয়ে যাও':'খেলা শুরু')+'　→</button> <button onclick="route()">সব অধ্যায়</button> <button onclick="studio(0)">চরিত্র</button> <button class="donate" onclick="support()">♡ অনুদান</button><p>অধ্যায় '+bn(save.open+1)+'　·　'+chapters[save.open][0]+'</p>',bosses[save.open])
 }
@@ -500,7 +500,7 @@ function portableRenderer(){
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d'),data={render:{frame:0}};
  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
  function road(w,h){
-  let mx=w/2,my=h*.43,eyeX=camera.position.x,eyeY=camera.position.y,focus=Math.min(w*.78,h*.73);
+  let mx=w/2,my=h*.43,eyeX=camera.position.x,eyeY=camera.position.y,focus=chase.visible?h*.5/Math.tan(camera.fov*Math.PI/360):Math.min(w*.78,h*.73);
   let grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#071322');grad.addColorStop(.43,'#527989');grad.addColorStop(.46,'#1c343e');grad.addColorStop(1,'#040b11');rect(0,0,w,h,grad);
   if(frontage.naturalWidth)paintStreet(g,w,h,mx,my,eyeX,eyeY,focus);else for(let j=36;j>=0;j--){
    let z=1+j*3-meters%3;if(z<.15)continue;
@@ -520,19 +520,19 @@ function portableRenderer(){
    }
   }
   for(let j=events.length-1;j>=index;j--){
-   let {at,kind}=events[j],z=at-meters;if(z>28)continue;
+   let {at,kind}=events[j],z=at+camera.position.z;if(z>32)continue;
    let f=focus/Math.max(.6,z),x=mx-eyeX*f,y=my+eyeY*f,a=kind==='left',b=kind==='right',d=kind==='duck',height=d?1.8:a||b?2.4:.86;
    let left=x+(a?-1:-3)*f,top=y-(height+(d?1.12:0))*f,width=(a||b?4:6)*f;
    rect(left,top,width,height*f,'#502d29');
    for(let k of [.12,.5,.88])rect(left,top+height*k*f,width,.064*f,'#ff8444');
    if(a||b)rect(x+(a?-2.7:1.3)*f,y,1.4*f,.08*f,'#65fade')
   }
-  if(meters>255){const f=focus/(280-meters);for(let k=-10;k<=10;k++)rect(mx+(k*.3-eyeX)*f,my+(eyeY-3.6)*f,.11*f,3.6*f,'#15212a')}
+  if(meters>255){const f=focus/(280+camera.position.z);for(let k=-10;k<=10;k++)rect(mx+(k*.3-eyeX)*f,my+(eyeY-3.6)*f,.11*f,3.6*f,'#15212a')}
   for(let k=0;k<130;k++)rect(k*911%w,(k*233+performance.now()*.48)%h,1,11,'#b8eeff55')
  }
  function render(scene,cam){
   data.render.frame++;let w=canvas.width,h=canvas.height;
-  if(scene===world)return road(w,h);
+  if(scene===world){road(w,h);if(!chase.visible)return;scene=chase}
   if(scene===stage)g.drawImage(sky,0,0,w,h);
   scene.updateMatrixWorld();cam.updateMatrixWorld();
   const f=h*.5/Math.tan(cam.fov*Math.PI/360),parts=[];
@@ -635,7 +635,7 @@ const events=[];
 const pattern=['left','jump','right','duck','right','jump','left','duck','left','right','jump','duck','right','left','jump','right','duck','left'];
 pattern.forEach((kind,i)=>{
  const at=20+i*14;
- events.push({kind,at});
+ const span=batches.map(b=>[b.length]);events.push({kind,at,span});
  const low=kind==='jump',high=kind==='duck',across=low||high;
  const x=across?0:kind==='left'?1:-1;
  const y=low?.4:high?2:1.15,w=across?6:3.9,h=low?.8:high?1.65:2.3;
@@ -643,12 +643,14 @@ pattern.forEach((kind,i)=>{
  for(let j=-1;j<=1;j++)box(x,y+j*h*.3,-at+.21,w,.09,.04,0xff8048,true);
  for(let j=-1;j<=1;j++)box(x+j*w*.31,y,-at+.25,.18,h,.04,0x251b1a,false,.24);
  if(!across)for(let j=0;j<4;j++)box(-x*1.94,.02,-at+j*.75,1.2,.02,.12,0x69fae0,true)
+ span.forEach((range,i)=>range.push(batches[i].length));
 });
 for(let k=-10;k<=10;k++)box(k*.29,1.8,-280,.13,3.6,.2,0x24232a);
 box(0,3.65,-280,6,.28,.3,0xd09254,true);
+const streetBatches=[],underStreet=new T.Matrix4().makeTranslation(0,-90,0);
 batches.forEach((a,i)=>{
  const mesh=new T.InstancedMesh(cube,i?lit:solid,a.length);
- a.forEach(([m,c],j)=>{mesh.setMatrixAt(j,m);mesh.setColorAt(j,c)});world.add(mesh)
+ streetBatches.push(mesh);a.forEach(([m,c],j)=>{mesh.setMatrixAt(j,m);mesh.setColorAt(j,c)});world.add(mesh)
 });
 const rain=new Float32Array(3600);
 for(let i=0;i<rain.length;i+=6){
@@ -663,9 +665,59 @@ function hud(){
  el('hud').hidden=false;el('menu').hidden=true;el('art').hidden=state!=='gate';el('pause').hidden=false;
  el('keys').innerHTML=state==='gate'?'<button class="primary" data-key="seal">ফটক বন্ধ করো · SPACE</button>':'<button data-key="left">←<span>বাঁয়ে</span></button><button data-key="jump">↑<span>লাফ</span></button><button data-key="duck">↓<span>নিচু</span></button><button data-key="right">→<span>ডানে</span></button>'
 }
+const chase=new T.Group();world.add(chase);chase.visible=false;
+let athlete,runnerX=0,previousIndex=0;
+const rearCenters=[150,157,151,156,149,146,147];
+function resetChase(){
+ chase.clear();chase.visible=true;runnerX=0;
+ athlete=actor(-1-hero);chase.add(athlete.root);
+ athlete.root.rotation.y=Math.PI;
+ const h=hero===3||hero===4?.90:1;
+ athlete.body.scale.setScalar(h);
+ athlete.body.traverse(o=>{
+  if(!o.isMesh)return;
+  const a=o.geometry;
+  if(a===shirt)clothe(o,-hero-1,'back');
+  if(a===hem)clothe(o,-hero-1,'backHem');
+  if(a===wrap)clothe(o,-hero-1,'backWrap');
+  if(a===thigh&&[0,4,5].includes(hero)){
+   o.position.y=-.348;o.scale.set(.66,.295,.63)
+  }
+  if(a===skull)o.material=hairMats.get(0x19171a)||o.material;
+ });
+ const rim=new T.DirectionalLight(0xffbb79,2.4);rim.position.set(3,3,-3);chase.add(rim);
+ syncBarriers(0);
+}
+function syncBarriers(i){
+ if(previousIndex===i)return;
+ for(let n=Math.min(i,previousIndex);n<Math.max(i,previousIndex);n++){
+  events[n].span.forEach(([start,end],b)=>{
+   const mesh=streetBatches[b];
+   for(let j=start;j<end;j++)mesh.setMatrixAt(j,n<i?underStreet:batches[b][j][0]);
+   mesh.instanceMatrix.needsUpdate=true
+  })
+ }
+ previousIndex=i;
+}
+function followRunner(dt){
+ syncBarriers(index);
+ const gate=state==='gate',dest=gate?0:lane*1.84,turn=dest-runnerX;
+ runnerX+=turn*(1-Math.exp(-dt*14));
+ const air=gate?0:Math.sin(Math.PI*jump/.95),low=gate?0:Math.min(1,duck*6,(1.1-duck)*6);
+ const phase=meters*1.66;
+ athlete.runPose(phase,air,low,turn,gate);
+ athlete.root.position.set(runnerX,.045,-meters);
+ athlete.root.rotation.y=Math.PI-Math.max(-.48,Math.min(.48,turn*.32));
+ const portrait=camera.aspect<1;
+ camera.position.x+=((runnerX*(portrait?.81:.6))-camera.position.x)*(1-Math.exp(-dt*8));
+ camera.position.y=(portrait?2.55:2.72)+.27*air-.14*low+.021*Math.sin(phase*2);
+ camera.position.z=-meters+(portrait?3.55:4.58);
+ camera.rotation.set(portrait?-.135:-.129,0,shake*Math.sin(meters*17)*.1);
+}
+
 function start(){
  level=0;el('battle').hidden=true;el('hud').className='';
- unlock();state='run';meters=lane=index=jump=duck=shake=0;life=3;camera.position.x=0;hud();tone(130,300,.35)
+ unlock();state='run';meters=lane=index=jump=duck=shake=0;life=3;camera.position.x=0;resetChase();followRunner(0);hud();tone(130,300,.35)
 }
 function finish(win){
  if(win){cleared(1800+life*250+1000);return}
@@ -737,9 +789,7 @@ function frame(t){
  if(state==='run'||state==='gate')update(dt);
  if(state==='studio')preview(dt);else if(state==='won')victory(dt);else if(state==='reel')playReel(dt);else if(state==='fight')tickBattle(dt);else if(state!=='paused'&&el('battle').hidden){
  shake=Math.max(0,shake-dt);el('flash').style.opacity=shake;
- camera.position.x+=((state==='gate'?0:lane*1.91)-camera.position.x)*Math.min(1,dt*14);
- camera.position.y=1.56+(jump?1.15*Math.sin(Math.PI*jump/.95):0)-(duck?.76:0)+Math.sin(meters*2.6)*.055;
- camera.position.z=-meters;camera.rotation.z=shake*Math.sin(t*.1)*.12;
+ if(state==='run'||state==='gate')followRunner(dt);
  drops.position.set(0,-(t*.009%4),-meters);
  sun.intensity=t%9000<110?3:1.25;
  if(state==='run'||state==='gate'||!renderer.info.render.frame)renderer.render(world,camera)
@@ -900,6 +950,9 @@ function clothe(o,id,zone,side=1){
  if(!fabrics.has(tag)){
  const [cx,y,end,w,p,off]=fit[k],h=end-y;
  let areas={
+  back:[rearCenters[k]-w*.4,y+h*.162,w*.80,h*.312],
+  backHem:[rearCenters[k]-p*.42,y+h*.432,p*.84,h*.216],
+  backWrap:[rearCenters[k]-p*.43,y+h*.435,p*.86,h*.47],
   chest:[cx-w*.43,y+h*.157,w*.86,h*.302],
   hip:[cx-p*.46,y+h*.433,p*.92,h*.163],
   wrap:[cx-p*.45,y+h*.417,p*.9,h*.44],
@@ -1023,9 +1076,39 @@ function human(id,root,body,coat,skin,woman,big,friendly,hot){
   }
   bones.push({s,leg,knee,foot,arm,elbow,hand})
  }
+ if(id===-4||id===-5){
+  const bag=mesh(spine,oval,0x242333,0,.298,-.174,.425,.55,.256);
+  mesh(spine,oval,0x151927,0,.213,-.247,.364,.253,.135);
+  mesh(spine,block,0x77767c,0,.247,-.31,.268,.012,.013);
+  for(let s of [-1,1])mesh(spine,oval,0x252631,s*.139,.445,-.066,.067,.274,.245)
+ }
  wardrobe(body,id,skirt);
  const clamp=x=>Math.min(1,Math.max(0,x));
- return {root,body,collapse(t,side,bounce){
+ return {root,body,runPose(t,air,low,turn,gate){
+ const stride=gate?0:(1-air)*(1-low),beat=Math.cos(t),sway=Math.sin(t);
+ body.position.y=air*1.19;
+ hips.position.set(.036*sway*stride,.947+.052*Math.cos(2*t)*stride-.51*low,.03);
+ hips.rotation.set(0,-.143*beat*stride,.032*sway*stride);
+ spine.rotation.set((gate?.035:.26)+.035*sway+.86*low+.14*air,.35*beat*stride,-.08*beat*stride+turn*.085);
+ head.rotation.set(-.14-.39*low-.13*air,-.13*beat*stride,.02*sway);
+ if(drape){drape.rotation.x=-.042-.051*Math.abs(beat)*stride-.52*low;drape.scale.z=1.34+.24*Math.abs(beat)*stride}
+ for(const {s,leg,knee,foot,arm,elbow,hand} of bones){
+  const phase=t+(s<0?Math.PI:0),drive=Math.cos(phase);
+  const lift=Math.max(0,-Math.sin(phase));
+  const reach=(skirt?.21:long?.264:.34)*drive*stride;
+  const height=.862+.052*Math.cos(2*t)*stride-.29*lift*stride;
+  const bend=Math.acos(Math.max(-1,Math.min(1,(height*height+reach*reach-.456**2-.437**2)/(2*.456*.437))));
+  leg.rotation.x=(-Math.atan2(reach,height)-bend*.49)*(1-low)*(1-air)-1.21*low-(s>0?1.26:.34)*air;
+  knee.rotation.x=bend*(1-low)*(1-air)+2.19*low+(s>0?1.47:1.81)*air;
+  foot.rotation.x=-leg.rotation.x-knee.rotation.x+.56*lift*stride+.53*air;
+  leg.rotation.z=s*(.058+.17*low);
+  arm.rotation.set((gate?-1.24:.48)+.77*drive*stride-(s>0?-.21:1.66)*air-.29*low,0,s*(.12+.1*lift+.46*air+.53*low));
+  elbow.rotation.x=gate?-.28:-1.15-.21*drive*stride+.39*low;
+  hand.rotation.y=s*.55
+ }
+ for(const finger of fingers){finger.rotation.x=-.83;finger.userData.tip.rotation.x=-.9}
+},
+collapse(t,side,bounce){
   const bend=Math.sin(t*Math.PI),land=t*t;
   hips.position.set(0,.956-.26*bend-.056*land,0);
   hips.rotation.set(0,.14*side*land,0);
