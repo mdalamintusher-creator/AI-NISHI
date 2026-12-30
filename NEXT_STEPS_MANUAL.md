@@ -1,0 +1,2 @@
+# Optional browser activities
+Open the viewer, choose a character and drag sideways. Try Close-up, Flare and Rain. Open the motion panel for facial controls. Drop a self-contained GLB you own onto the viewer. If it contains several clips, choose one in the new list. A compatible motion-only GLB can follow a loaded rig. Switch characters to clear the preview. To personalise a survivor, choose a chapter and a custom slot, then align a local portrait and preview it in 3D. Use Remove to clear it. A browser can play the exported single HTML file without a server.

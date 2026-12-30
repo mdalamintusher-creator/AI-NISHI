@@ -1,0 +1,10 @@
+#panel .title15{font:900 clamp(74px,12vw,158px)/1.45 "Noto Serif Bengali",serif;letter-spacing:-.06em;transform:skew(-9deg) rotate(-4deg);width:fit-content;margin:0;padding:0 .1em;color:#be1d29;background:repeating-linear-gradient(177deg,#ca1727 0,#80101a 7px,#d52332 9px,#951121 13px);background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 5px 1px #310406);text-shadow:none}
+#panel label{display:block;margin:9px 0;color:#eedaca}
+#panel input{accent-color:#e85d1a}#panel select{max-width:100%;background:#1e2220;color:white;padding:7px;border:1px solid #7a4232}
+#panel button{margin:3px}#panel{max-height:96dvh;overflow-y:auto;scrollbar-width:thin}
+#menu[data-mode=studio] #panel button{font-size:14px;padding:7px 10px}summary{cursor:pointer;padding:8px 0;color:#ffb186}
+@media(max-aspect-ratio:94/100){#menu[data-mode=studio] #panel{max-height:40dvh;width:95vw}}
+#menu[data-mode=home] h1.title15{background-image:linear-gradient(175deg,#fc4950,#ba0d21 53%,#710919 91%);background-clip:text}
+#info15{display:none}.fight #info15{display:block;position:absolute;bottom:16%;left:50%;transform:translateX(-50%);padding:6px 10px;background:#091012bd;font:600 clamp(12px,1.6vw,16px) Arial,sans-serif;width:max-content;max-width:95vw;text-align:center;white-space:pre-wrap}
+#hud.fight #keys{padding:0 2%;bottom:3%;justify-content:center;gap:4px}#hud.fight #keys button{padding:7px 1.3vw;min-width:0;font-size:clamp(11px,1.7vw,17px)}#hud.fight #keys span{font-size:11px;color:#f8d2ac}
+@media(max-height:490px){.fight #info15{bottom:21%}}

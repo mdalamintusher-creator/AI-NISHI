@@ -1,0 +1,26 @@
+export default p=>{
+p('<div id="keys">','<div id="info15"></div><div id="keys">')
+p('backdrop();resumeBattle();tickBattle(0)','init15();backdrop();resumeBattle();tickBattle(0)')
+p("function reload(){","function reload(){if(melee15())return;")
+p("function reload(){if","function reload(){if")
+p("· Space</button>';","· Space</button>';combatKeys15();")
+p("if(cmd==='reload')","if(!['fire','reload'].includes(cmd))return use15(cmd);if(cmd==='reload')")
+p("if(gun[0]==='AK-47'", "if(melee15()&&kit15.energy<7)return;if(gun[0]==='AK-47'")
+p('noise(gun[2]===5?.84','if(melee15()){kit15.energy-=6;cool=gun[3];noise(.26,470,.36);tone(145,40,.18)}else{noise(gun[2]===5?.84')
+p('if(!ammo)reload();','if(!ammo)reload();}if(kit15.slow)cool*=1.5;if(kit15.power&&hero===1)cool*=.4;')
+p('u.hp-=gun[2];','u.hp-=gun[2]*(kit15.power?2:1);')
+p('clock+=dt;delay','heroTick15(dt);clock+=dt;delay')
+p('life=Math.max(0,life-(u.big?2:1));','if(!kit15.immune){life=Math.max(0,life-(u.big?2:1));kit15.immune=.65}')
+p('u.p+=dt*u.speed','u.p+=(kit15.stun?0:prefs.difficulty)*dt*u.speed')
+p('life=Math.min(5,life+1)','life=Math.min(kit15.max,life+1)')
+p("100*kills/(total+1)+'%';","100*kills/(total+1)+'%';info15();")
+for(let x of ['const weapon=','const id=','const id='])p(x+'chapters[level][2]',x+'weapon15')
+p('function drawGun(){','function drawGun(){if(melee15())return drawTool15();')
+p('wardrobe(body,id,skirt);',`wardrobe(body,id,skirt);
+ if(id===-6||id===-7){
+ spine.scale.x=custom15.build;hips.scale.z=Math.sqrt(custom15.build)
+ torso.material=torso.material.clone();torso.material.color.setHSL(custom15.tint/360,.44,.68)
+ face.material=face.material.clone();face.material.color.multiplyScalar(custom15.tone)
+ }`)
+p('comb(mane,hair);mane','if(id<-5)mane.scale.y=custom15.hair;comb(mane,hair);mane')
+}

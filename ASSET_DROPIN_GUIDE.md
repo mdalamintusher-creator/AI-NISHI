@@ -1,0 +1,1 @@
+Open ?viewer=1 and drop a self-contained .glb. Drop a matching motion GLB after the rig. Local previews are temporary. For persistent overrides put licensed assets in public/assets and run npm run build. Use numeric roster indices 0–29 for GLB names and cue IDs for audio. No upload is needed for preview.
