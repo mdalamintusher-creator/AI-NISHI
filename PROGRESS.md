@@ -1,4 +1,10 @@
 # NISHI release audit
+## 0.17 · Graphics
+
+- Character close-ups use higher mesh density, reshaped jaw and hairline, cheek-color sampling, sculpted ears and procedural fibers. Clothing uses distance-filtered weave and uneven wet patches. Weapon props have individual trim.
+- The combat floor receives dynamic contact shadows, animated rain rings and distance haze. Street details include hanging lights, wires, Bengali signs and textured rubble. WebGL impact particles remain in world space after landing. The fallback keeps canvas impacts.
+- Auto, High and Lite are local display preferences. The gameplay simulation does not depend on the rendering preset. The artwork uses the existing portrait sheets and procedural geometry. No new scanned models or motion-capture files are bundled.
+
 ## 0.16 · Manual movement is permanent
 
 - [x] Remove rail motion from the built game. Arrow/WASD drives the chase and every arena. Turn (Rotate) defaults to yaw in place with no translation. Strafe remains a saved option. Release stops displacement immediately and blends posture. Never restore automatic forward movement.

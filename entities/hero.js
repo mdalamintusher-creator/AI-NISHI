@@ -99,6 +99,7 @@ function gear15(a,id,override){
  tube12(grip,[0,.019,.18],[0,.019,.37],.032,.033,0x765033)
  tube12(grip,[0,.036,-.057],[0,.067,-.279],.024,.061,0x493126)
  }else shape(grip,block,0x262e37,0,.047,.038,.045,.06,.214)
+ prop17(grip,id,tool,len)
  if(id===-5&&!a.light16){a.light16=true;
  const beam=a.bones[0].hand
  tube12(beam,[0,-.07,-.068],[0,-.07,.152],.021,.037,0x39404d,true)

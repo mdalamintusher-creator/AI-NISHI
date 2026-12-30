@@ -16,3 +16,9 @@ Publish to the configured GitHub Pages root with `npm run verify && git add . &&
 
 ## Scope
 This is a third-person action game with a chase prologue. Detailed scenic backplates, interactive 3D props, jointed procedural characters and image-based materials share the scene. Reflections and skin scattering are approximations. Canvas fallback reduces visual detail. Environments are not freely traversable scans. Assets in the optional model manifest replace viewer entries. Combat uses the internal rigs. Compatible clip names and morph keys are supported, arbitrary skeleton retargeting is not guaranteed. The game's menus use Bengali and English. Model sheets and street signs keep their original script.
+
+## 0.17 graphics
+
+Open Settings or Pause and choose Graphics. Auto lowers render resolution on small coarse-pointer screens. High increases pixel density. Lite reduces resolution, disables rain ripples on the road and limits the number of impact droplets. The separate resolution slider multiplies the preset. The selection stays with this browser.
+
+Run `node qa/polish.mjs qa/screenshots/graphics-17` to capture all portrait angles and gameplay. Use `node qa/mobile.mjs` for touch layout and the Lite preset. Run `node qa/traffic.mjs` for the moving vehicle. Existing chapter rules and inputs are unchanged.

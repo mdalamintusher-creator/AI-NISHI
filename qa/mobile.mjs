@@ -1,6 +1,7 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+fs.mkdirSync("qa/screenshots/graphics-17",{recursive:true})
 const b=await chromium.launch({executablePath:process.env.CHROME||(fs.existsSync('/tmp/chromium')?'/tmp/chromium':undefined),args:['--no-sandbox','--disable-webgl']})
 try{
  const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true})
@@ -14,6 +15,10 @@ try{
  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
  await p.screenshot({path:'qa/screenshots/mobile-'+label+'.jpg'})
  }
+ await p.evaluate(()=>{pauseGame();const sel=el('detail17');sel.value='lite';sel.dispatchEvent(new Event('change'))})
+ assert(await p.evaluate(()=>prefs.detail17==='lite'&&resolution17()<prefs.quality&&document.body.scrollWidth<=innerWidth))
+ await p.screenshot({path:'qa/screenshots/graphics-17/mobile-settings.jpg'})
+ await p.evaluate(()=>pauseGame())
  const status=await p.evaluate(()=>{
  key16('dodge');command('flare');command('swap');pauseGame();pauseGame()
  const c=state==='fight'&&fire15>0&&kit15.energy<100

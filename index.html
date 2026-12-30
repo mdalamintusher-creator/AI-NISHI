@@ -495,7 +495,7 @@ function impact9(u,direct){
  const y=direct?Math.min(u.y-u.h*.12,Math.max(u.y-u.h*.88,aimY)):u.y-u.h*.55;
  const sign=Math.sign(x-u.x)||((u.slot+wave)%2?1:-1);
  const speed=Math.min(1.35,u.h/200);
- for(let j=0;j<(u.hp<=0?24:11);j++){
+ if(renderer.isWebGLRenderer&&flecks17)scatter17(u,y);else for(let j=0;j<(u.hp<=0?24:11);j++){
  let a=Math.random()*6.283,v=(42+Math.random()*169)*speed;
  drops9.push({x,y,vx:Math.cos(a)*v+sign*35,vy:Math.sin(a)*v-61,r:(1.4+Math.random()*3.1)*speed,ground:u.y+Math.random()*8,c:['#790d15','#ae1721','#52080d','#c32c25'][j%4]})
  }
@@ -620,7 +620,7 @@ el('scene').appendChild(renderer.domElement);
 world.background=new T.Color(0x527582);world.fog=new T.FogExp2(0x244451,.036);
 function resize(){
  camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?85:68;camera.updateProjectionMatrix();
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)*(window.ready15?prefs.quality:1));renderer.setSize(innerWidth,innerHeight)
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)*(window.ready15?resolution17():1));renderer.setSize(innerWidth,innerHeight)
 }
 onresize=()=>{resize();if(["home","choose","route","support"].includes(state))renderer.render(world,camera)};resize();
 world.add(new T.HemisphereLight(0xcadfee,0x9a7871,1.7));
@@ -926,7 +926,7 @@ function build13(){
   }
  }
  }
- for(const [key,{geo,color,items}] of lines){
+ streets17(beam,add,pier,wild);for(const [key,{geo,color,items}] of lines){
  if(!mats13.has(key))mats13.set(key,color===0xffe4a3||color===0xd4fcff?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,roughness:.66,metalness:.18}));
  const o=new T.InstancedMesh(geo,mats13.get(key),items.length);items.forEach((a,i)=>o.setMatrixAt(i,a));roadside13.add(o)
  }
@@ -1448,12 +1448,12 @@ function subdivide(rows,n){
  for(let k=1;k<rows.length;k++)for(let j=0;j<n;j++)result.push(rows[k-1].map((v,i)=>v+(rows[k][i]-v)*j/n));
  return result.concat([rows.at(-1)])
 }
-const skull=contour('skull',subdivide(faceRows,4),0,76);
+const skull=contour('skull',subdivide(faceRows,5),0,96);
 {
  const {position:p,uv}=skull.attributes;
  for(let i=0;i<p.count;i++){
  const x=Math.abs(p.getX(i)),y=p.getY(i),z=p.getZ(i);
- if(z<=0)continue;
+ if(y<-.05)p.setY(i,y+.036*Math.min(1,(-y-.05)*13)*Math.min(1,Math.max(0,(.078-z)/.071)));if(z<=0)continue;
  const hill=(a,b,w,h)=>Math.exp(-(((x-a)/w)**2+((y-b)/h)**2));
  const bridge=.022*hill(0,-.021,.014,.047)+.018*hill(0,-.046,.016,.014)+.011*hill(.016,-.05,.009,.01);
  const socket=.011*hill(.044,.03,.038,.014)-.011*hill(.042,.006,.024,.014)+.009*hill(.062,-.025,.029,.021);
@@ -1471,10 +1471,10 @@ function hairForm(long,loose){
  for(let j=0;j<=19;j++)for(let i=0;i<=n;i++){
  const a=2*Math.PI*i/n,r=j/19,f=Math.cos(a),s=Math.sin(a),rear=Math.max(0,-f),front=Math.max(0,f);
  const part=Math.sin(19*a+3*r)+.47*Math.sin(37*a+5*r);
- const edge=.114-.083*s*s-.166*rear-.034*rear*rear+(loose?.017*Math.sin(5*a):0)+.005*part;
- const stop=Math.acos(Math.max(-.92,edge/.181)),angle=r*stop;
+ const edge=.10-.083*s*s-.166*rear-.034*rear*rear+(loose?.017*Math.sin(5*a):0)+.005*part;
+ const stop=Math.acos(Math.max(-.92,(edge-.05*Math.pow(Math.abs(s),7)-.031*rear)/.181)),angle=r*stop;
  const puff=.003*part*r+(loose?.016:.003)*front;
- const width=(.127+puff)*Math.sin(angle)+.008*rear*r;
+ const width=(.124+puff)*Math.sin(angle)+.008*rear*r;
  let x=s*width-.009*(1-r)**2,y=.191*Math.cos(angle)+puff*.48,z=(.149+puff)*Math.sin(angle)*f-.012;
  if(long){
  const curtain=Math.min(1,Math.max(0,.34-f)*2.6),fall=Math.max(0,(r-.41)/.59)**1.72*curtain;
@@ -1550,7 +1550,7 @@ function clothe(o,id,zone,side=1){
  const update=()=>{g.drawImage(im,x*im.width/240,v*im.height/135,width*im.width/240,height*im.height/135,0,0,c.width,c.height);map.needsUpdate=true};
  if(im.naturalWidth)update();else im.addEventListener('load',update,{once:true});
  let mat=new T.MeshStandardMaterial({map,roughness:zone==='scales'?.38:.81,bumpMap:map,bumpScale:.007,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.19});
- mat.userData.clip={im,x,y:v,w:width,h:height};fabrics.set(tag,mat)
+ mat.userData.clip={im,x,y:v,w:width,h:height};weave17(mat,zone);fabrics.set(tag,mat)
  }
  o.material=fabrics.get(tag);return o
 }
@@ -1591,8 +1591,8 @@ function human(id,root,body,coat,skin,woman,big,friendly,hot){
   if(id<-5)mane.scale.y=custom15.hair;comb(mane,hair);hair16(mane);if(id===14){braid14=mane;mane.scale.z=1.12}
  }
  for(let s of [-1,1]){
-  mesh(head,oval,skin,s*.109,-.021,-.003,.035,.064,.039).rotation.z=-s*.17;
-  mesh(head,oval,0x422d28,s*.121,-.019,.005,.007,.032,.012);
+  ear17(head,s,skin,big);
+  
   if(big&&![14,17,21].includes(id))mesh(head,horn,hot?0x853c21:0x295456,s*.114,.17,-.022,.087,.249,.109).rotation.z=-s*.52
  }
  if(id===2){
@@ -2189,6 +2189,277 @@ function aim16(dt){
  p.pointerLife=Math.max(0,(p.pointerLife||0)-dt);if(p.pointerLife&&state==='fight'&&cursor9&&!p.turn&&Math.abs(cursor9.x/W-.5)>.424)p.yaw+=Math.sign(cursor9.x-W*.5)*dt*prefs.sensitivity*1.46
 }
 ;
+// Sculpt the helix, antihelix, concha and lobe as a continuous folded surface.
+const earCache17=new Map()
+function ear17(head,side,tone,big){
+ if(!renderer.isWebGLRenderer){
+ shape(head,oval,tone,side*.108,-.021,-.003,.032,.062,.033)
+ return
+ }
+ const key=side+':'+tone
+ if(!earCache17.has(key)){
+ const xyz=[],color=[],index=[],stride=33
+ for(let j=0;j<=10;j++){
+ const r=j/10
+ for(let i=0;i<stride;i++){
+ const a=i*Math.PI/16,x=Math.cos(a),y=Math.sin(a),bowl=Math.exp(-((r-.29)**2)/.035)
+ const ridge=Math.exp(-((r-.82)**2)/.012)+.47*Math.exp(-((r-.53)**2)/.008)*(.7+.3*y)
+ const lift=.014+.005*ridge-.0035*bowl-.012*Math.pow(r,12)
+ xyz.push(side*(lift+.004*y*r),.033*y*r,.018*x*r*(1+.18*y)-.006*r*y)
+ const shade=.82+.21*ridge-.49*bowl-.12*r**8
+ color.push(shade*1.1,shade*.92,shade*.85)
+ if(i&&j){let k=j*stride+i;index.push(k-stride-1,k-1,k,k-stride-1,k,k-stride)}
+ }
+ }
+ const g=new T.BufferGeometry()
+ g.setIndex(index);g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(color,3));g.computeVertexNormals()
+ earCache17.set(key,new T.Mesh(g,new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,color:tone,roughness:.65})))
+ }
+ const ear=earCache17.get(key).clone()
+ ear.position.set(side*(big?.122:.102),-.021,-.001);ear.rotation.y=-side*.37
+ shape(head,oval,tone,ear.position.x,-.022,-.001,.023,.060,.032)
+ head.add(ear)
+}
+function resolution17(){
+ const scale=prefs.quality||1
+ if(prefs.detail17==='fine')return Math.min(1.6,1.27*scale)
+ if(prefs.detail17==='lite')return .72*scale
+ return scale*(matchMedia('(pointer:coarse)').matches&&innerWidth<1000?.82:1)
+}
+function weave17(m,zone){
+ if(['palm','scales','hand','skin'].includes(zone))return
+ m.emissiveIntensity=.115
+ m.bumpScale=.0022
+ m.onBeforeCompile=s=>{
+ s.uniforms.damp17=wet15
+ s.fragmentShader='uniform float damp17;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>',`
+ #include <roughnessmap_fragment>
+ vec2 yarn=vMapUv*vec2(295.,176.);
+ float close17=1.-smoothstep(.22,.65,length(fwidth(yarn)));
+ float weave=sin(yarn.x*6.283)*cos(yarn.y*6.283);
+ diffuseColor.rgb*=1.+.075*weave*close17;
+ float seams17=sin(vMapUv.x*48.+2.5*sin(vMapUv.y*11.));
+ float rainPatch=clamp(.45+.19*seams17+.12*sin(vMapUv.y*23.+seams17),0.,1.)*damp17;
+ roughnessFactor=clamp(roughnessFactor-.34*rainPatch,.34,.91);
+ diffuseColor.rgb*=1.-.16*rainPatch;
+ `)
+ }
+}
+// Dynamic ground occlusion in road metres. The shader follows actual feet on sloping geometry.
+const footMasks17=Array.from({length:12},()=>new T.Vector4(0,0,0,0))
+const stepClock17={value:0},budget17={value:1},plant17=new T.Vector3()
+function shadows17(){
+ if(!renderer.isWebGLRenderer)return
+ stepClock17.value=clock
+ budget17.value=prefs.detail17==='lite'?0:1
+ let cursor=0
+ const contact=(x,z,size,amount)=>{
+ if(cursor<footMasks17.length)footMasks17[cursor++].set(x,z,size,amount)
+ }
+ for(const a of [avatar16,...units.map(u=>u.rig)]){
+ if(!a)continue
+ const r=a.root.position
+ contact(r.x,r.z,.49*a.root.scale.x,.56)
+ if(a===avatar16&&a.bones)for(const b of a.bones){
+ b.foot.getWorldPosition(plant17)
+ const lift=plant17.y+1.46-height16(plant17.x,-plant17.z)-.084
+ contact(plant17.x,plant17.z,.18,.68*sat9(1-lift*4))
+ }
+ }
+ for(const u of fallen)contact(u.wx,-u.ws,.62,.49)
+ if(case16.visible)contact(case16.position.x,case16.position.z,.57,.62)
+ for(;cursor<footMasks17.length;cursor++)footMasks17[cursor].w=0
+}
+function pavement17(m){
+ if(m.userData.contact17)return
+ m.userData.contact17=true
+ const base=m.onBeforeCompile,cache=m.customProgramCacheKey()
+ m.customProgramCacheKey=()=>cache+'-street17'
+ m.onBeforeCompile=function(s,r){
+ base.call(this,s,r)
+ Object.assign(s.uniforms,{masks17:{value:footMasks17},now17:stepClock17,wet17:wet15,high17:budget17})
+ s.vertexShader='varying vec2 surface17;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nsurface17=(modelMatrix*vec4(transformed,1.)).xz;')
+ s.fragmentShader='varying vec2 surface17;uniform vec4 masks17[12];uniform float wet17,high17,now17;\n'+s.fragmentShader
+ s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+ float ao17=1.;
+ for(int k=0;k<12;k++){
+ vec4 c=masks17[k];vec2 d=(surface17-c.xy)*vec2(1.,.83);
+ float w=clamp(1.-dot(d,d)/max(c.z*c.z,.00001),0.,1.);
+ ao17*=1.-c.w*w*w;
+ }
+ if(high17>.5&&wet17>.01){
+ vec2 tile=surface17*1.72;
+ vec2 seed=fract(sin(vec2(dot(floor(tile),vec2(73.2,35.8)),dot(floor(tile),vec2(21.9,76.2))))*674.23);
+ float age=fract(now17*1.32+seed.x*5.);
+ float radius=length(fract(tile)-.29-.42*seed);
+ float wave=1.-smoothstep(.008,.032,abs(radius-age*.26));
+ float ripple=wave*(1.-age)*smoothstep(.0,.13,age)*step(.53,seed.y);
+ outgoingLight+=wet17*ripple*vec3(.063,.089,.102)*(1.-smoothstep(3.,10.,length(vViewPosition)));
+ }
+ float distance17=length(vViewPosition);
+ float horizon17=smoothstep(9.,28.,distance17);
+ float curb17=smoothstep(3.4,6.5,abs(surface17.x));
+ outgoingLight=mix(outgoingLight*(1.-.7*curb17),vec3(.018,.032,.046),max(.94*horizon17,.59*curb17))*ao17;
+ #include <opaque_fragment>`)
+ }
+ m.needsUpdate=true
+}
+// Enamel signboards generated once for each district.
+const signs17=new Map()
+function board17(label,x,y,z,angle,warm){
+ const key=label+warm
+ if(!signs17.has(key)){
+ const c=document.createElement('canvas');c.width=640;c.height=178
+ const g=c.getContext('2d')
+ g.fillStyle=warm?'#531f17':'#113934';g.fillRect(0,0,640,178)
+ g.strokeStyle=warm?'#f4c277':'#96b7a1';g.lineWidth=5;g.strokeRect(7,7,626,164)
+ g.fillStyle='#fff2ca';g.textAlign='center';g.font='bold 76px "Noto Sans Bengali", sans-serif'
+ g.fillText(label,320,110,578)
+ for(let i=0;i<1200;i++){
+ g.fillStyle=i%3?'#1d141238':'#ffeacc16'
+ g.fillRect((137*i+11*i*i)%641,71*i%179,i%13+1,i%3+1)
+ }
+ for(const u of [20,620])for(const v of [20,158]){
+ g.fillStyle='#14191d';g.beginPath();g.arc(u,v,6,0,7);g.fill()
+ }
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
+ signs17.set(key,new T.Mesh(new T.PlaneGeometry(2.32,.647),new T.MeshStandardMaterial({map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.42,roughness:.36,metalness:.13})))
+ }
+ const o=signs17.get(key).clone()
+ o.position.set(x,y-1.46,z);o.rotation.y=angle;roadside13.add(o)
+}
+function streets17(beam,add,pier,wild){
+ if(wild)return
+ for(const side of [-1,1]){
+ const z=side===-1?-4.8:-12.65,x=side*4.88
+ beam(0x243039,[x,0,z],[x,4.8,z],.063)
+ beam(0x243039,[x,3.36,z],[x-side*1.83,3.36,z],.039)
+ const angle=-side*.62,center=x-side*.91
+ for(const j of [-1,1]){
+ const tx=center+j*.8*Math.cos(angle),tz=z-j*.8*Math.sin(angle)
+ beam(0x243039,[tx,3.36,z],[tx,3.36,tz],.018)
+ beam(0x243039,[tx,3.36,tz],[tx,3.18,tz],.019)
+ }
+ board17(side<0?(pier?'লঞ্চঘাট':level===1?'ইটভাটা':'বাজার রোড'):(pier?'নৌ টার্মিনাল':'সতর্কতা'),center,2.88,z,angle,side>0)
+ }
+ const wire=(t,i)=>[-4.88+9.76*t,4.64-.074*i-(.62+i*.105)*4*t*(1-t),-4.8-7.85*t+.09*i*Math.sin(Math.PI*t)]
+ for(let i=0;i<3;i++)for(let j=0;j<15;j++)beam(0x171a1d,wire(j/15,i),wire((j+1)/15,i),.012)
+ for(const t of [.24,.76]){
+ const [x,y,z]=wire(t,2)
+ beam(0x282829,[x,y,z],[x,y-.2,z],.02)
+ add(pipe13,0x272727,x,y-.22,z,.14,.073,.14)
+ add(pipe13,0xffe4a3,x,y-.29,z,.061,.09,.061)
+ glows13.push(point13(roadside13,x,y-1.75,z,0xffa453,1.45))
+ }
+}
+// Ballistic hit droplets stay in world coordinates as the camera turns.
+const drips17=[],dropMatrix17=new T.Object3D()
+let flecks17
+function resetEffects17(){
+ drips17.length=0
+ if(!renderer.isWebGLRenderer)return
+ if(!flecks17){
+ const mat=new T.MeshStandardMaterial({color:0x851522,roughness:.26,metalness:.07})
+ flecks17=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),mat,192)
+ flecks17.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ flecks17.frustumCulled=false
+ }
+ flecks17.count=0;cast.add(flecks17)
+}
+function scatter17(u,y){
+ const height=clamp16((u.y-y)/Math.max(1,u.h),.26,.88)*(u.big?2.6:1.8)
+ const a=Math.atan2(u.wx-player16.x,u.ws-player16.s)
+ const count=prefs.detail17==='lite'?7:u.hp<=0?24:12
+ for(let i=0;i<count;i++){
+ const angle=a+Math.sin((i+u.slot)*13.52)*1.7,speed=.72+1.73*(i%7)/7
+ const vx=Math.sin(angle)*speed,vz=-Math.cos(angle)*speed
+ drips17.push({x:u.wx,z:-u.ws,y:height16(u.wx,u.ws)-1.46+height,vx,vz,vy:1.05+Math.cos(i*4)*1.43,r:.007+.013*(i%5)/5,age:0,land:0})
+ }
+ if(drips17.length>192)drips17.splice(0,drips17.length-192)
+}
+function effects17(dt){
+ if(!flecks17)return
+ let count=0
+ for(let i=drips17.length-1;i>=0;i--){
+ const b=drips17[i]
+ b.age+=dt
+ if(!b.land){
+ b.x+=b.vx*dt;b.z+=b.vz*dt;b.y+=(b.vy-4.905*dt)*dt;b.vy-=9.81*dt
+ const floor=height16(b.x,-b.z)-1.45
+ if(b.y<floor){b.y=floor;b.land=b.age}
+ }
+ const r=b.r
+ if(b.land){
+ const age=b.age-b.land
+ if(age>4){drips17.splice(i,1);continue}
+ const size=r*(1+2*sat9(age*5))*sat9(4-age)
+ dropMatrix17.scale.set(size,.003,size*.76)
+ dropMatrix17.rotation.set(0,b.vx,0)
+ }else{
+ dropMatrix17.scale.set(r,r*(1.2+Math.abs(b.vy)*.45),r)
+ dropMatrix17.quaternion.setFromUnitVectors(up13,plant17.set(b.vx,b.vy,b.vz).normalize())
+ }
+ dropMatrix17.position.set(b.x,b.y,b.z);dropMatrix17.updateMatrix()
+ flecks17.setMatrixAt(count++,dropMatrix17.matrix)
+ }
+ flecks17.count=count
+ if(count)flecks17.instanceMatrix.needsUpdate=true
+}
+const finishes17=new Map()
+function prop17(grip,id,tool,len){
+ const trim=[0xc6a35e,0x9d8578,0x997345,0x76736b,0x628798,0x867b73,0x939d9b][-1-id]||0x928377
+ function inset(c,x,y,z,w,h,l){
+ const o=shape(grip,block,c,x,y,z,w,h,l)
+ if(!finishes17.has(c))finishes17.set(c,new T.MeshStandardMaterial({color:c,metalness:.62,roughness:.33}))
+ o.material=finishes17.get(c);return o
+ }
+ inset(0x3a4143,0,.045,.023,.054,.067,tool===1?.194:.214)
+ inset(0x13171c,0,.083,-.031,.044,.013,.023)
+ inset(trim,0,.079,len-.025,.009,.015,.016)
+ for(const side of [-1,1]){
+ inset(trim,side*.028,.045,.013,.003,.006,.056)
+ for(let j=0;j<5;j++)inset(0x121417,side*.028,.053,-.061+j*.008,.003,.033,.004).rotation.x=.18
+ }
+ tube12(grip,[0,.054,len-.032],[0,.054,len+.002],.024,.022,0x171b1d,true)
+ tube12(grip,[0,.054,len+.002],[0,.054,len+.004],.014,.014,0x040606)
+ if(tool!==1){
+ for(let i=0;i<5;i++)tube12(grip,[0,.019,.226+i*.023],[0,.019,.234+i*.023],.034,.034,0x34241b)
+ inset(0x222326,0,.063,-.273,.067,.112,.021)
+ }
+}
+// Broken masonry shared by all ten arenas. The collision footprint stays unchanged.
+const rubbleForms17=[]
+function debris17(x,s,j){
+ if(!renderer.isWebGLRenderer)return
+ if(!rubbleForms17.length)for(let k=0;k<5;k++){
+ const g=new T.DodecahedronGeometry(.5,2),pos=g.attributes.position
+ for(let i=0;i<pos.count;i++){
+ const a=pos.getX(i),b=pos.getY(i),c=pos.getZ(i)
+ const scale=.96+.14*Math.sin(7*a+3*k)*Math.cos(b*9+k)+.057*Math.cos(26*c+15*a)
+ pos.setXYZ(i,scale*a,scale*(b-.18*a),scale*c)
+ }
+ g.computeVertexNormals()
+ const mat=new T.MeshStandardMaterial({color:[0x654235,0x53443a,0x655850,0x6e4d39,0x443e35][k],map:grain16.rough,normalMap:grain16.normal,normalScale:new T.Vector2(.81,.81),roughness:.79})
+ rubbleForms17.push(new T.Mesh(g,mat))
+ }
+ for(let k=0;k<11;k++){
+ const o=rubbleForms17[(k+j)%5].clone(),a=k*2.39+j,d=k<4?.28:.49+.25*Math.sin(k*2.4+j)
+ const xx=x+d*Math.cos(a),z=s+d*Math.sin(a)
+ const h=k===2?.97:k<4?.48:.09+.14*Math.abs(Math.cos(a))
+ o.position.set(xx,height16(xx,z)-1.46+h*.32,-z)
+ o.rotation.set(.32*Math.sin(a),a,.25*Math.cos(a))
+ o.scale.set(k<4?.76:.31,h,k<4?.64:.22)
+ o.castShadow=k<4;o.receiveShadow=true;cast.add(o)
+ }
+}
+const glowKey17=new T.PointLight(0xffc399,0,7)
+function searchLight17(){
+ const p=player16
+ const sin=Math.sin(p.view),cos=Math.cos(p.view)
+ glowKey17.position.set(p.x+sin*1.9-cos*1.35,1.04,-p.s-cos*1.9-sin*1.35)
+ glowKey17.intensity=11.4+.53*Math.sin(clock*3.7)
+}
+;
 const leaves16=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.83})
 leaves16.onBeforeCompile=s=>{
  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
@@ -2353,13 +2624,13 @@ function portraitLight16(){
 }
 function skin16(mat){
  mat.clearcoat=.42;mat.clearcoatRoughness=.24
- mat.roughness=.88;mat.emissiveIntensity=.085
+ mat.roughness=.88;mat.emissiveIntensity=.032
  mat.bumpMap=pores15(1024);mat.bumpScale=.00056
  mat.customProgramCacheKey=()=> 'cheek16'
  mat.onBeforeCompile=shader=>{
  shader.uniforms.rain16=wet15
  shader.vertexShader='varying vec3 local16;varying float closed16;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlocal16=position;closed16=0.;\n#ifdef USE_MORPHTARGETS\nclosed16=position.x<0.?morphTargetInfluences[0]:morphTargetInfluences[1];\n#endif\n')
- shader.fragmentShader='varying vec3 local16;varying float closed16;uniform float rain16;\nfloat patch16(vec2 d,vec2 w){vec2 p=d/w;return exp(-dot(p,p));}\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+ shader.fragmentShader='uniform mat3 mapTransform;varying vec3 local16;varying float closed16;uniform float rain16;\nfloat patch16(vec2 d,vec2 w){vec2 p=d/w;return exp(-dot(p,p));}\n'+shader.fragmentShader.replace('#include <map_fragment>',`
  #include <map_fragment>
  vec2 h16=vec2(abs(local16.x),local16.y);
  float front16=smoothstep(.015,.085,local16.z);
@@ -2376,9 +2647,27 @@ function skin16(mat){
  float edge16=.005-.009*closed16;
  float cover16=smoothstep(edge16-.002,edge16+.001,ocular.y);
  diffuseColor.rgb=mix(diffuseColor.rgb,flesh16*(.75-.5*exp(-abs(ocular.y-edge16)*1200.)),closed16*lid16*cover16);
- float side16=(1.-smoothstep(.041,.085,local16.z))*(1.-smoothstep(-.04,.012,h16.y));
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.31,.15,.083),.84*side16);
- diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.29,.13,.067),vec3(.019,.013,.016),smoothstep(-.091,-.058,h16.y)),1.-smoothstep(-.018,.025,local16.z));
+ // Reproject the cheek rather than stretching the background behind the ear.
+ float jaw17=1.-smoothstep(-.138,-.052,local16.y);
+ float temple17=max(1.-smoothstep(.027,.117-.013*jaw17,local16.z),smoothstep(.051,.103,h16.x+.015*jaw17));
+ vec2 crop17=vec2(mapTransform[0][0],mapTransform[1][1]);
+ vec2 center17=mapTransform[2].xy+.5*crop17;
+ vec2 cheek17=center17+crop17*vec2(sign(local16.x)*.23,-.111);
+ vec3 base17=texture2D(map,cheek17).rgb*.46+
+ texture2D(map,cheek17+crop17*vec2(.018,-.029)).rgb*.27+
+ texture2D(map,cheek17+crop17*vec2(-.023,.016)).rgb*.27;
+ float hairline17=smoothstep(.014,.054,local16.y+.21*max(0.,.064-local16.z));
+ float beard17=1.-smoothstep(-.13,-.061,local16.y);
+ vec3 profile17=base17*vec3(1.09,.975,.88)*(.85-.27*beard17);
+ profile17*=1.-.23*patch16(h16-vec2(.097,-.029),vec2(.014,.026));
+ diffuseColor.rgb=mix(diffuseColor.rgb,mix(profile17,vec3(.014,.011,.013),hairline17),temple17);
+ float roots17=smoothstep(.065,.093,h16.x)*(1.-smoothstep(.038,.082,local16.z));
+ float stubble17=smoothstep(.009,.035,local16.y+.012*sin(local16.z*43.)+.003*sin(local16.z*535.));
+ float sideburn17=patch16(vec2(local16.z,h16.y)-vec2(.042,.015),vec2(.015,.042));
+ float mask17=roots17*max(stubble17,sideburn17);
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.013,.009,.011),mask17);
+ float nape17=1.-smoothstep(-.068,.004,local16.z);
+ diffuseColor.rgb=mix(diffuseColor.rgb,mix(profile17*.71,vec3(.012,.009,.013),smoothstep(-.10,-.064,h16.y)),nape17);
  float socket16=patch16(h16-vec2(.044,.013),vec2(.030,.015));
  float fold16=patch16(h16-vec2(.024-(h16.y+.05)*.5,-.068),vec2(.003,.024));
  float shade16=.27*socket16+.25*patch16(h16-vec2(.014,-.054),vec2(.013,.005))+.18*patch16(h16-vec2(0.,-.097),vec2(.031,.006))+.115*fold16;
@@ -2400,6 +2689,17 @@ function hair16(mane){
  g.fillStyle=f;g.fillRect(x,0,1,128)
  }
  mat.alphaMap=new T.CanvasTexture(c);mat.alphaTest=.09;mat.transparent=true;mat.roughness=.54
+ mat.onBeforeCompile=s=>{
+ s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`
+ #include <roughnessmap_fragment>
+ vec2 hairUV=vAlphaMapUv;
+ float lock17=hairUV.x*370.+.85*sin(hairUV.y*5.+hairUV.x*44.);
+ float fiber17=sin(lock17*6.283)+.45*sin(11.3*lock17);
+ float weight17=1.-smoothstep(.12,.55,fwidth(lock17));
+ diffuseColor.rgb*=1.+.29*weight17*fiber17;
+ roughnessFactor=clamp(.52+.05*weight17*fiber17+.08*sin(lock17*.39),.34,.68);
+ `)
+ }
  mat.needsUpdate=true
 }
 ;
@@ -2935,6 +3235,7 @@ function gear15(a,id,override){
  tube12(grip,[0,.019,.18],[0,.019,.37],.032,.033,0x765033)
  tube12(grip,[0,.036,-.057],[0,.067,-.279],.024,.061,0x493126)
  }else shape(grip,block,0x262e37,0,.047,.038,.045,.06,.214)
+ prop17(grip,id,tool,len)
  if(id===-5&&!a.light16){a.light16=true;
  const beam=a.bones[0].hand
  tube12(beam,[0,-.07,-.068],[0,-.07,.152],.021,.037,0x39404d,true)
@@ -3136,7 +3437,7 @@ function terrain16(){
  const geo=new T.PlaneGeometry(22,110,32,224),pos=geo.attributes.position,source=floors[floorId()].material
  for(let i=0;i<pos.count;i++)pos.setZ(i,height16(pos.getX(i),41+pos.getY(i)))
  geo.computeVertexNormals()
- const m=source;m.vertexColors=false;m.depthWrite=true;m.transparent=false;m.map.repeat.set(5.5,27.5);m.needsUpdate=true
+ const m=source;pavement17(m);m.vertexColors=false;m.depthWrite=true;m.transparent=false;m.map.repeat.set(5.5,27.5);m.needsUpdate=true
  terrainMesh16=new T.Mesh(geo,m);terrainMesh16.rotation.x=-Math.PI/2;terrainMesh16.position.set(0,-1.46,-41);terrainMesh16.receiveShadow=true;cast.add(terrainMesh16);terrainMesh16.updateMatrixWorld()
 }
 function makeMarkers16(){
@@ -3158,12 +3459,12 @@ function arena16(){
  avatar16=actor(-1-hero)
  avatar16.body.traverse(o=>{if(!o.isMesh)return;if(o.geometry===shirt)clothe(o,-hero-1,"back");if(o.geometry===hem)clothe(o,-hero-1,"backHem");if(o.geometry===wrap)clothe(o,-hero-1,"backWrap")})
  if(hero===3||hero===4)avatar16.body.scale.setScalar(.91)
- terrain16();initTraffic16();beams16();cast.add(shafts16);makeMarkers16();cast.add(case16,beacon16)
+ terrain16();resetEffects17();initTraffic16();beams16();cast.add(shafts16,glowKey17);makeMarkers16();cast.add(case16,beacon16)
  rubble16.length=0
  for(let j=0;j<10;j++){
  const x=(movable16()&&j<=1?-1:j%2?1:-1)*(2.1+.47*Math.sin(j*7)),s=7+j*8
  rubble16.push({x,s,w:.94,d:.93})
- for(let k=0;k<4;k++)shape(cast,rocks13,0x544943,x+.28*Math.sin(k*2),-1.26,s*-1+.27*Math.cos(k*2),.72,k===2?1.25:.64,.77).rotation.y=k
+ if(renderer.isWebGLRenderer)debris17(x,s,j);else for(let k=0;k<4;k++)shape(cast,rocks13,0x544943,x+.28*Math.sin(k*2),-1.26,s*-1+.27*Math.cos(k*2),.72,k===2?1.25:.64,.77).rotation.y=k
  }
  skyTex.wrapS=T.MirroredRepeatWrapping;skyTex.needsUpdate=true
 }
@@ -3342,7 +3643,7 @@ function tickBattle(dt){
  lamp15.position.set(p.x-1,.4,-p.s-1)
  skyTex.repeat.set(.94,.965);skyTex.offset.set(.03+Math.sin(p.view)*.18+p.x*.004,.018)
  blast.position.set(p.x+.36,.03,-p.s-.61);blast.intensity=flare*148
- shafts16.position.z=roadside13.position.z;drive16(dt);reflect13();renderer.render(stage,cam16)
+ shafts16.position.z=roadside13.position.z;searchLight17();drive16(dt);shadows17();effects17(dt);reflect13();renderer.render(stage,cam16)
  traces9(dt);hazard15(dt);gunFX(dt);bossHUD15()
  el('flash').style.opacity=impact;guide16()
 }
@@ -3386,7 +3687,7 @@ document.addEventListener('click',e=>{if(e.target.closest('button')&&audio&&!sou
 const turn16=()=>prefs.mode==='turn'?tr('ঘোরো','Turn'):tr('পাশে সরো','Strafe')
 const hint16=()=>tr('↑↓ / W S সামনে-পেছনে','↑↓ / W S Forward/back')+'　←→ / A D '+turn16()+'　Shift · '+tr('দৌড়','Sprint')+'　Space / C · '+tr('ডজ','Dodge')
 function manualControls16(){
- return '<section class="controls16"><label>'+tr('চলাচল','Movement')+' <select id="mode16" onchange="prefs.mode=this.value;storeGame();el(\'explain16\').textContent=hint16()"><option value="turn">'+tr('ঘোরো','Turn (Rotate)')+'</option><option value="strafe" '+(prefs.mode==='strafe'?'selected':'')+'>'+tr('পাশে সরো','Strafe')+'</option></select></label><label>'+tr('মাউসের গতি','Mouse sensitivity')+' <input type=range min=".3" max="2.5" step=".1" value="'+prefs.sensitivity+'" oninput="prefs.sensitivity=+this.value;storeGame()"></label><label><input type=checkbox '+(prefs.follow?'checked':'')+' onchange="prefs.follow=this.checked;storeGame()"> '+tr('ক্যামেরা ধীরে ঘুরবে','Smooth camera follow')+'</label><p id="explain16">'+hint16()+'</p><p>'+tr('ক্লিক / F / Enter আঘাত · Q/G ফ্লেয়ার · R লোড · H ওষুধ · 1/2 অস্ত্র · X শক্তি · E বাক্স বা ফটক · J লাফ · Ctrl নিচু · P বিরতি','Click / F / Enter attack · Q/G flare · R reload · H medkit · 1/2 weapon · X special · E case or gate · J jump · Ctrl duck · P pause')+'</p></section>'
+ return '<section class="controls16"><label>'+tr("গ্রাফিকস","Graphics")+' <select id="detail17" onchange="prefs.detail17=this.value;storeGame();resize()">'+[["auto","স্বয়ংক্রিয়","Auto"],["fine","উচ্চ","High"],["lite","সাশ্রয়ী","Lite"]].map(([v,b,e])=>'<option value="'+v+'" '+((prefs.detail17||"auto")===v?"selected":"")+">"+tr(b,e)+"</option>").join("")+'</select></label><label>'+tr('চলাচল','Movement')+' <select id="mode16" onchange="prefs.mode=this.value;storeGame();el(\'explain16\').textContent=hint16()"><option value="turn">'+tr('ঘোরো','Turn (Rotate)')+'</option><option value="strafe" '+(prefs.mode==='strafe'?'selected':'')+'>'+tr('পাশে সরো','Strafe')+'</option></select></label><label>'+tr('মাউসের গতি','Mouse sensitivity')+' <input type=range min=".3" max="2.5" step=".1" value="'+prefs.sensitivity+'" oninput="prefs.sensitivity=+this.value;storeGame()"></label><label><input type=checkbox '+(prefs.follow?'checked':'')+' onchange="prefs.follow=this.checked;storeGame()"> '+tr('ক্যামেরা ধীরে ঘুরবে','Smooth camera follow')+'</label><p id="explain16">'+hint16()+'</p><p>'+tr('ক্লিক / F / Enter আঘাত · Q/G ফ্লেয়ার · R লোড · H ওষুধ · 1/2 অস্ত্র · X শক্তি · E বাক্স বা ফটক · J লাফ · Ctrl নিচু · P বিরতি','Click / F / Enter attack · Q/G flare · R reload · H medkit · 1/2 weapon · X special · E case or gate · J jump · Ctrl duck · P pause')+'</p></section>'
 }
 const prevOptions16=options15,prevPause16=pauseGame
 options15=function(){prevOptions16();el('panel').insertAdjacentHTML('beforeend',manualControls16())}

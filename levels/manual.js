@@ -9,7 +9,7 @@ function terrain16(){
  const geo=new T.PlaneGeometry(22,110,32,224),pos=geo.attributes.position,source=floors[floorId()].material
  for(let i=0;i<pos.count;i++)pos.setZ(i,height16(pos.getX(i),41+pos.getY(i)))
  geo.computeVertexNormals()
- const m=source;m.vertexColors=false;m.depthWrite=true;m.transparent=false;m.map.repeat.set(5.5,27.5);m.needsUpdate=true
+ const m=source;pavement17(m);m.vertexColors=false;m.depthWrite=true;m.transparent=false;m.map.repeat.set(5.5,27.5);m.needsUpdate=true
  terrainMesh16=new T.Mesh(geo,m);terrainMesh16.rotation.x=-Math.PI/2;terrainMesh16.position.set(0,-1.46,-41);terrainMesh16.receiveShadow=true;cast.add(terrainMesh16);terrainMesh16.updateMatrixWorld()
 }
 function makeMarkers16(){
@@ -31,12 +31,12 @@ function arena16(){
  avatar16=actor(-1-hero)
  avatar16.body.traverse(o=>{if(!o.isMesh)return;if(o.geometry===shirt)clothe(o,-hero-1,"back");if(o.geometry===hem)clothe(o,-hero-1,"backHem");if(o.geometry===wrap)clothe(o,-hero-1,"backWrap")})
  if(hero===3||hero===4)avatar16.body.scale.setScalar(.91)
- terrain16();initTraffic16();beams16();cast.add(shafts16);makeMarkers16();cast.add(case16,beacon16)
+ terrain16();resetEffects17();initTraffic16();beams16();cast.add(shafts16,glowKey17);makeMarkers16();cast.add(case16,beacon16)
  rubble16.length=0
  for(let j=0;j<10;j++){
  const x=(movable16()&&j<=1?-1:j%2?1:-1)*(2.1+.47*Math.sin(j*7)),s=7+j*8
  rubble16.push({x,s,w:.94,d:.93})
- for(let k=0;k<4;k++)shape(cast,rocks13,0x544943,x+.28*Math.sin(k*2),-1.26,s*-1+.27*Math.cos(k*2),.72,k===2?1.25:.64,.77).rotation.y=k
+ if(renderer.isWebGLRenderer)debris17(x,s,j);else for(let k=0;k<4;k++)shape(cast,rocks13,0x544943,x+.28*Math.sin(k*2),-1.26,s*-1+.27*Math.cos(k*2),.72,k===2?1.25:.64,.77).rotation.y=k
  }
  skyTex.wrapS=T.MirroredRepeatWrapping;skyTex.needsUpdate=true
 }
@@ -215,7 +215,7 @@ function tickBattle(dt){
  lamp15.position.set(p.x-1,.4,-p.s-1)
  skyTex.repeat.set(.94,.965);skyTex.offset.set(.03+Math.sin(p.view)*.18+p.x*.004,.018)
  blast.position.set(p.x+.36,.03,-p.s-.61);blast.intensity=flare*148
- shafts16.position.z=roadside13.position.z;drive16(dt);reflect13();renderer.render(stage,cam16)
+ shafts16.position.z=roadside13.position.z;searchLight17();drive16(dt);shadows17();effects17(dt);reflect13();renderer.render(stage,cam16)
  traces9(dt);hazard15(dt);gunFX(dt);bossHUD15()
  el('flash').style.opacity=impact;guide16()
 }

@@ -13,13 +13,13 @@ function portraitLight16(){
 }
 function skin16(mat){
  mat.clearcoat=.42;mat.clearcoatRoughness=.24
- mat.roughness=.88;mat.emissiveIntensity=.085
+ mat.roughness=.88;mat.emissiveIntensity=.032
  mat.bumpMap=pores15(1024);mat.bumpScale=.00056
  mat.customProgramCacheKey=()=> 'cheek16'
  mat.onBeforeCompile=shader=>{
  shader.uniforms.rain16=wet15
  shader.vertexShader='varying vec3 local16;varying float closed16;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlocal16=position;closed16=0.;\n#ifdef USE_MORPHTARGETS\nclosed16=position.x<0.?morphTargetInfluences[0]:morphTargetInfluences[1];\n#endif\n')
- shader.fragmentShader='varying vec3 local16;varying float closed16;uniform float rain16;\nfloat patch16(vec2 d,vec2 w){vec2 p=d/w;return exp(-dot(p,p));}\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+ shader.fragmentShader='uniform mat3 mapTransform;varying vec3 local16;varying float closed16;uniform float rain16;\nfloat patch16(vec2 d,vec2 w){vec2 p=d/w;return exp(-dot(p,p));}\n'+shader.fragmentShader.replace('#include <map_fragment>',`
  #include <map_fragment>
  vec2 h16=vec2(abs(local16.x),local16.y);
  float front16=smoothstep(.015,.085,local16.z);
@@ -36,9 +36,27 @@ function skin16(mat){
  float edge16=.005-.009*closed16;
  float cover16=smoothstep(edge16-.002,edge16+.001,ocular.y);
  diffuseColor.rgb=mix(diffuseColor.rgb,flesh16*(.75-.5*exp(-abs(ocular.y-edge16)*1200.)),closed16*lid16*cover16);
- float side16=(1.-smoothstep(.041,.085,local16.z))*(1.-smoothstep(-.04,.012,h16.y));
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.31,.15,.083),.84*side16);
- diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.29,.13,.067),vec3(.019,.013,.016),smoothstep(-.091,-.058,h16.y)),1.-smoothstep(-.018,.025,local16.z));
+ // Reproject the cheek rather than stretching the background behind the ear.
+ float jaw17=1.-smoothstep(-.138,-.052,local16.y);
+ float temple17=max(1.-smoothstep(.027,.117-.013*jaw17,local16.z),smoothstep(.051,.103,h16.x+.015*jaw17));
+ vec2 crop17=vec2(mapTransform[0][0],mapTransform[1][1]);
+ vec2 center17=mapTransform[2].xy+.5*crop17;
+ vec2 cheek17=center17+crop17*vec2(sign(local16.x)*.23,-.111);
+ vec3 base17=texture2D(map,cheek17).rgb*.46+
+ texture2D(map,cheek17+crop17*vec2(.018,-.029)).rgb*.27+
+ texture2D(map,cheek17+crop17*vec2(-.023,.016)).rgb*.27;
+ float hairline17=smoothstep(.014,.054,local16.y+.21*max(0.,.064-local16.z));
+ float beard17=1.-smoothstep(-.13,-.061,local16.y);
+ vec3 profile17=base17*vec3(1.09,.975,.88)*(.85-.27*beard17);
+ profile17*=1.-.23*patch16(h16-vec2(.097,-.029),vec2(.014,.026));
+ diffuseColor.rgb=mix(diffuseColor.rgb,mix(profile17,vec3(.014,.011,.013),hairline17),temple17);
+ float roots17=smoothstep(.065,.093,h16.x)*(1.-smoothstep(.038,.082,local16.z));
+ float stubble17=smoothstep(.009,.035,local16.y+.012*sin(local16.z*43.)+.003*sin(local16.z*535.));
+ float sideburn17=patch16(vec2(local16.z,h16.y)-vec2(.042,.015),vec2(.015,.042));
+ float mask17=roots17*max(stubble17,sideburn17);
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.013,.009,.011),mask17);
+ float nape17=1.-smoothstep(-.068,.004,local16.z);
+ diffuseColor.rgb=mix(diffuseColor.rgb,mix(profile17*.71,vec3(.012,.009,.013),smoothstep(-.10,-.064,h16.y)),nape17);
  float socket16=patch16(h16-vec2(.044,.013),vec2(.030,.015));
  float fold16=patch16(h16-vec2(.024-(h16.y+.05)*.5,-.068),vec2(.003,.024));
  float shade16=.27*socket16+.25*patch16(h16-vec2(.014,-.054),vec2(.013,.005))+.18*patch16(h16-vec2(0.,-.097),vec2(.031,.006))+.115*fold16;
@@ -60,5 +78,16 @@ function hair16(mane){
  g.fillStyle=f;g.fillRect(x,0,1,128)
  }
  mat.alphaMap=new T.CanvasTexture(c);mat.alphaTest=.09;mat.transparent=true;mat.roughness=.54
+ mat.onBeforeCompile=s=>{
+ s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`
+ #include <roughnessmap_fragment>
+ vec2 hairUV=vAlphaMapUv;
+ float lock17=hairUV.x*370.+.85*sin(hairUV.y*5.+hairUV.x*44.);
+ float fiber17=sin(lock17*6.283)+.45*sin(11.3*lock17);
+ float weight17=1.-smoothstep(.12,.55,fwidth(lock17));
+ diffuseColor.rgb*=1.+.29*weight17*fiber17;
+ roughnessFactor=clamp(.52+.05*weight17*fiber17+.08*sin(lock17*.39),.34,.68);
+ `)
+ }
  mat.needsUpdate=true
 }
