@@ -426,7 +426,7 @@ function fight(){preloadCast18();
  reflected13=-1;
  preload13(1);
  unlock();const c=chapters[level];cast.clear();
- fallen.length=stains.length=shells.length=drops9.length=0;finish9=feed9=0;motion.x=motion.y=motion.v=motion.k=motion.roll=0;cursor9=null;trigger9=false; sparks.length=0;gun=guns[c[2]];ammo=gun[1];life=5;wave=0;pack=level<=2?4:level<=5?5:6;sector=0;total=stageCount*3*pack;place12();kills=clock=cool=reloading=impact=flare=delay=0;units=[];
+ fallen.length=stains.length=shells.length=drops9.length=0;finish9=feed9=0;motion.mx=motion.my=motion.x=motion.y=motion.v=motion.k=motion.roll=0;cursor9=null;trigger9=false; sparks.length=0;gun=guns[c[2]];ammo=gun[1];life=5;wave=0;pack=level<=2?4:level<=5?5:6;sector=0;total=stageCount*3*pack;place12();kills=clock=cool=reloading=impact=flare=delay=0;units=[];
  init15();loadPoint15();resumeBattle();backdrop();arena16();tickBattle(0)
 }
 function resumeBattle(){
@@ -467,20 +467,20 @@ const motion={x:0,y:0,k:0,v:0,roll:0,mx:0,my:0};
 const sat9=x=>Math.max(0,Math.min(1,x));
 function track9(e){
  if(state!=='fight')return;
- cursor9={x:e.clientX*W/innerWidth,y:e.clientY*H/innerHeight};player16.pointerLife=.14;
+ cursor9={x:e.clientX*W/innerWidth,y:e.clientY*H/innerHeight};player16.targetYaw=null;player16.pointerLife=e.pointerType==="touch"?0:.14;
 }
 field.style.touchAction='none';
-field.onpointermove=track9;
-field.onpointerleave=()=>{if(!trigger9)cursor9=null};
+let shotPointer22=null;field.onpointermove=e=>{if(shotPointer22==null||shotPointer22===e.pointerId)track9(e)};
+field.onpointerleave=()=>{if(!trigger9){cursor9=null;player16.pointerLife=0}};
 field.onpointerdown=e=>{
- e.preventDefault();track9(e);if(!cursor9||state!=='fight')return;
- field.setPointerCapture?.(e.pointerId);
+ e.preventDefault();if(shotPointer22!=null&&e.pointerId!==shotPointer22)return;track9(e);if(!cursor9||state!=='fight')return;
+ shotPointer22=e.pointerId;field.setPointerCapture?.(e.pointerId);
  trigger9=gun[1]===24;command('fire',cursor9.x,cursor9.y)
 };
-function release9(e){held=trigger9=false;if(e.pointerType==='touch')cursor9=null}
-addEventListener('pointerup',release9);addEventListener('pointercancel',release9);
+function release9(e){if(e.pointerId!==shotPointer22)return;shotPointer22=null;held=trigger9=false;if(e.pointerType==='touch')cursor9=null}
+field.addEventListener('lostpointercapture',release9);addEventListener('pointerup',release9);addEventListener('pointercancel',release9);
 function updateGun9(dt){
- const id=weapon15,focus=flare?{x:aimX,y:aimY}:cursor9||units.filter(u=>u.inView).reduce((a,u)=>!a||u.p>a.p?u:a,null);
+ const id=weapon15,focus=flare?{x:aimX,y:aimY}:sight22();
  const dx=focus?clamp16((focus.x/W-.5)*2,-1,1):0,dy=focus?clamp16(((focus.y-(focus.h||0)*.55)-390)/400,-1,1):0;
  const ease=1-Math.exp(-dt*(flare?34:id===4?6:14));
  motion.x+=(dx-motion.x)*ease;motion.y+=(dy-motion.y)*ease;
@@ -527,9 +527,8 @@ function traces9(dt){
   if(portrait12.has(hero)){
  const pic=portrait12.get(hero);if(pic.naturalWidth){ctx.save();ctx.beginPath();ctx.arc(38,119,24,0,Math.PI*2);ctx.clip();ctx.drawImage(pic,14,89,48,66);ctx.restore()}
  }
- if(cursor9&&!reloading){
- ctx.save();ctx.translate(cursor9.x,cursor9.y);ctx.strokeStyle=flare?'#ffb16d':'#fffceb';ctx.lineWidth=1.8;ctx.shadowColor='#000';ctx.shadowBlur=3;
- for(let n=0;n<4;n++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(14,0);ctx.stroke()}
+ const sight=sight22();if(sight&&!reloading&&!finish9){
+ ctx.save();ctx.translate(sight.x,sight.y);ctx.strokeStyle=flare?'#ffb16d':sight.locked?'#ffc080':'#fffceb';const ink=ctx.strokeStyle;ctx.lineCap="round";ctx.beginPath();for(let n=0;n<4;n++){ctx.rotate(Math.PI/2);ctx.moveTo(7,0);ctx.lineTo(17,0)}ctx.strokeStyle="#120d0ae6";ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle=ink;ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle=ink;ctx.beginPath();ctx.arc(0,0,2.6,0,2*Math.PI);ctx.fill()
  ctx.restore()
  }
 }
@@ -2055,13 +2054,13 @@ function launch15(){installSky16();window.ready15=true;document.documentElement.
 ;
 prefs.mode=prefs.mode==='strafe'?'strafe':'turn'
 prefs.follow??=true;prefs.sensitivity??=1
-const keys16=new Set(),touch16=new Map(),player16={},held16=k=>keys16.has(k)||[...touch16.values()].includes(k)
+const physical22=new Set(),keys16=new Set(),touch16=new Map(),player16={},held16=k=>keys16.has(k)||[...touch16.values()].includes(k)
 const active16=()=>['run','gate','fight'].includes(state)
 const clamp16=(x,a,b)=>Math.max(a,Math.min(b,x)),angle16=x=>Math.atan2(Math.sin(x),Math.cos(x))
 const ease16=x=>{x=sat9(x);return x*x*(3-2*x)}
 const axes16={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'speed',ShiftRight:'speed',KeyF:'fire',Enter:'fire'}
 const action16={Space:'dodge',KeyC:'dodge',KeyQ:'flare',KeyG:'flare',KeyE:'use',KeyR:'reload',KeyH:'kit',KeyX:'skill',Digit1:'primary',Digit2:'secondary',KeyJ:'jump',ControlLeft:'duck'}
-function resetInput16(){keys16.clear();touch16.clear();held=trigger9=false;cursor9=null}
+function resetInput16(){shotPointer22=null;physical22.clear();keys16.clear();touch16.clear();player16.pointerLife=0;player16.targetYaw=null;held=trigger9=false;cursor9=null}
 function reset16(s=0){
  resetInput16()
  Object.assign(player16,{closeView:false,zoom:0,clearTime:0,x:0,s,phase:0,brake:0,forward:0,strafe:0,yaw:0,view:0,vx:0,vs:0,speed:0,turn:0,dist:0,elapsed:0,roll:0,shot:0,targetYaw:null,rx:0,rs:0,aim:0,sprint:false})
@@ -2075,6 +2074,7 @@ function interact16(){
 }
 function key16(c){
  const p=player16
+ if(c==='fire'){cursor9=null;p.pointerLife=0}
  if(c==='use')return interact16()
  if(c==='dodge'&&kit15.energy>=30&&!p.roll){
  const f=+held16('up')-held16('down'),r=+held16('right')-held16('left')
@@ -2098,10 +2098,12 @@ window.onkeydown=e=>{
  if(!active16())return
  if(code in axes16||code in action16)e.preventDefault()
  if(e.repeat)return
- if(axes16[code]){keys16.add(axes16[code]);if(axes16[code]==='fire')key16('fire')}
+ if(axes16[code]){physical22.add(code);keys16.add(axes16[code]);if(axes16[code]==='fire')key16('fire')}
  else if(action16[code])key16(action16[code])
 }
-addEventListener('keyup',e=>{keys16.delete(axes16[e.code])})
+addEventListener('keyup',e=>{physical22.delete(e.code)
+ const axis=axes16[e.code]
+ if(axis&&![...physical22].some(code=>axes16[code]===axis))keys16.delete(axis)})
 addEventListener('blur',resetInput16)
 addEventListener('wheel',e=>{if(state==='fight'){e.preventDefault();key16('swap')}},{passive:false})
 el('keys').onpointerdown=e=>{
@@ -2161,7 +2163,11 @@ function proximity21(dt,fight){
  const p=player16,dx=Math.sin(p.view),ds=Math.cos(p.view)
  function close(x,s,boss){
   const u=x-p.x,v=s-p.s,d=Math.hypot(u,v)
-  return d<(boss?6:4.4)+(p.closeView?1.7:0)&&u*dx+v*ds>d*(p.closeView?-.18:.38)
+  const front=u*dx+v*ds,lateral=Math.abs(u*ds-v*dx)
+  const portrait=innerWidth<innerHeight
+  const halfWidth=Math.tan((portrait?40:33)*Math.PI/180)*innerWidth/innerHeight
+  const margin=(boss?.66:.32)+(p.closeView?.42:0)
+  return front>.04&&d<(boss?6:4.4)+(p.closeView?1.7:0)&&lateral<front*halfWidth+margin
  }
  const near=fight?units.some(u=>u.hp>0&&close(u.wx,u.ws,u.big)):
   state==='run'&&witch16&&witch16.wake&&close(witch16.x,witch16.s,false)
@@ -2186,7 +2192,7 @@ function follow16(cam,fight){
  const mix=ease16(p.zoom),eyeHeight=1.69*(fight?avatar16:athlete).body.scale.y
  cam.aspect=innerWidth/innerHeight;cam.fov=(narrow?74:61)+mix*6;cam.updateProjectionMatrix()
  const kick=fight&&prefs.shake?Math.min(.065,p.shot*.2+impact*.08):0
- cam.position.set(clamp16(x-dx*distance,-wall-.28,wall+.28),y+(distance<1.7?2.29:2.16)+kick,-z+ds*distance)
+ cam.position.set(clamp16(x-dx*distance,-wall-.28,wall+.28),y+2.16+.13*ease16((2.2-distance)/.95)+kick,-z+ds*distance)
  const bob=.018*Math.min(1,p.speed/3)*Math.sin(2*p.phase)
  cam.position.x+=(p.x-cam.position.x)*mix
  cam.position.z+=(-p.s-cam.position.z)*mix
@@ -2196,6 +2202,7 @@ function follow16(cam,fight){
 }
 function aim16(dt){
  const p=player16
+ if(p.turn)p.targetYaw=null
  if(p.aim>0&&p.targetYaw!=null&&!p.turn)p.yaw+=angle16(p.targetYaw-p.yaw)*(1-Math.exp(-dt*11))
  p.pointerLife=Math.max(0,(p.pointerLife||0)-dt);if(p.pointerLife&&state==='fight'&&cursor9&&!p.turn&&Math.abs(cursor9.x/W-.5)>.424)p.yaw+=Math.sign(cursor9.x-W*.5)*dt*prefs.sensitivity*1.46
 }
@@ -2589,7 +2596,8 @@ const builds19=[
 function proportion19(a){
  const [x,y,z,h]=builds19[-a.id-1]
  a.body.scale.set(x,y,z)
- a.head.scale.set(h*y/x,h,h*y/z)
+ const size=h*([.895,.89,.90,.95,.95,.9,.895][-1-a.id])
+ a.head.scale.set(size*y/x,size,size*y/z)
  if(a.id===-4||a.id===-5){
  for(const b of a.bones){b.hand.scale.setScalar(.95);b.foot.scale.setScalar(.965)}
  }
@@ -2605,18 +2613,36 @@ function ambient19(mesh,zone){
  const x=Math.abs(p.getX(i)),y=p.getY(i),z=Math.abs(p.getZ(i))
  const pocket=(a,b)=>Math.exp(-((a/b)**2))
  let ao=1
- if(zone==='torso')ao-=.41*pocket(y-.577,.047)*pocket(x,.147)+.26*pocket(y-.373,.117)*pocket(x-.19,.052)+.18*pocket(y-.018,.06)
+ if(zone==='torso')ao-=.29*pocket(y-.577,.049)*pocket(x,.147)+.26*pocket(y-.373,.117)*pocket(x-.19,.052)+.18*pocket(y-.018,.06)
  if(zone==='arms')ao-=.27*pocket(y+.32,.074)+.24*pocket(y,.09)*pocket(z,.051)
  if(zone==='legs')ao-=.24*pocket(y+.39,.092)+.17*pocket(y,.09)
  values.push(ao,ao,ao)
  }
+ // Project garment panels by physical width instead of squeezing a full
+ // shoulder-to-shoulder photograph into the rings around the throat.
+ if(g===shirt){
+ const uv=geo.attributes.uv
+ for(let i=0;i<p.count;i++){
+ const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+ const high=ease16((y-.4)/.2),side=ease16((Math.abs(x)-.075)/.17)
+ const panel=clamp16(.5+x*1.91,.025,.975)
+ uv.setX(i,uv.getX(i)*(1-high)+high*panel)
+ // Let the collar open around the throat. Keep the front placket vertical.
+ const opening=high*high*ease16((z+.032)/.112)*(1-side)
+ const fall=.014*opening+.009*high*side
+ uv.setY(i,uv.getY(i)-.016*opening)
+ const drape=.007*Math.sin(52*x+13*y)*Math.exp(-(((y-.387)/.121)**2))
+ p.setXYZ(i,x,y-.015*side*high-fall,z+drape*sat9(z*8)+.013*opening)
+ }
+ geo.computeVertexNormals()
+ }
  if(g===sleeve){
  for(let i=0;i<p.count;i++){
  const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
- const cap=sat9((y+.042)/.12),crease=Math.exp(-(((y+.293)/.048)**2))
+ const cap=ease16((y+.062)/.148),crease=Math.exp(-(((y+.293)/.048)**2))
  const ripple=crease*.032*Math.sin(y*148+x*23+z*21)
- const gain=1+.065*cap+ripple
- p.setXYZ(i,x*gain,y+cap*(.014-.008*(x*x+z*z)/.009),z*gain)
+ const gain=1+.015*cap+ripple
+ p.setXYZ(i,x*gain,y+cap*(-.009-.012*(x*x+z*z)/.009),z*gain)
  }
  geo.computeVertexNormals()
  }
@@ -2628,7 +2654,7 @@ function ambient19(mesh,zone){
  geo.computeVertexNormals()
  }
  geo.setAttribute('color',new T.Float32BufferAttribute(values,3))
- occlusion19.set(key,geo)
+ occlusion19.set(key,g===shirt?tailoring23(geo,28):g===sleeve?tailoring23(geo,16):geo)
  }
  mesh.userData.wardrobe19=g
  mesh.geometry=occlusion19.get(key)
@@ -2718,10 +2744,10 @@ function neckline19(group,id){
  const u=i/44,t=.29+u*(Math.PI*2-.58),x=Math.sin(t),z=Math.cos(t)
  const lapel=Math.max(0,z)**4
  for(let j=0;j<=4;j++){
- const v=j/4,r=.081+.022*v+.009*v*v
+ const v=j/4,r=.078+.018*v+.009*v*v
  const value=.63+.16*Math.cos(4.4*v)+.07*Math.sin(21*t)+.055*Math.cos(39*t+v*.6)+.075*x
  shades.push(value,value,value)
- pos.push(x*r*(1+.25*v),.619-.053*v-.072*lapel-.013*x*x*v,z*r+.003+.016*lapel*v)
+ pos.push(x*r*(1+.25*v),.613-.051*v-.057*lapel-.011*x*x*v-.005*Math.sin(t*3),z*r+.003+.016*lapel*v)
  uv.push(u,v)
  if(i&&j){const k=i*5+j;tri.push(k-6,k-5,k,k-6,k,k-1)}
  }
@@ -2731,6 +2757,40 @@ function neckline19(group,id){
  g.setAttribute('color',new T.Float32BufferAttribute(shades,3));band.vertexColors=true
  g.setIndex(tri);g.computeVertexNormals()
  group.add(new T.Mesh(g,band))
+}
+
+// Smooth garment rings while retaining the original bone pivots and seam UVs.
+// Caps get independent normals so the closing triangles never shade the sleeve.
+function tailoring23(geometry,columns){
+ const source=geometry.attributes,rows=source.position.count/columns
+ const stride=columns*2,n=(rows-1)*3,idx=[],out=new T.BufferGeometry()
+ for(const key of ['position','uv','color']){
+  const src=source[key],data=[],size=src.itemSize
+  function point(r,c,k){
+   const i=clamp16(r,0,rows-1)*columns+(c+columns)%columns
+   return src.array[i*size+k]
+  }
+  function curve(a,b,c,d,t){
+   return b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)))
+  }
+  for(let j=0;j<=n;j++)for(let i=0;i<stride;i++){
+   const x=Math.floor(i/2),y=Math.floor(j/3)
+   for(let k=0;k<size;k++){
+    const row=r=>curve(point(r,x-1,k),point(r,x,k),point(r,x+1,k),point(r,x+2,k),i%2*.5)
+    data.push(curve(row(y-1),row(y),row(y+1),row(y+2),j%3/3))
+   }
+  }
+  data.push(...data.slice(0,stride*size),...data.slice(n*stride*size))
+  out.setAttribute(key,new T.Float32BufferAttribute(data,size))
+ }
+ for(let j=1;j<=n;j++)for(let i=0;i<stride;i++){
+  const k=j*stride+i,l=j*stride+(i+1)%stride
+  idx.push(k-stride,l-stride,k,l-stride,l,k)
+ }
+ const bottom=(n+1)*stride,top=bottom+stride
+ for(let i=1;i<stride-1;i++)idx.push(bottom,bottom+i+1,bottom+i,top,top+i,top+i+1)
+ out.setIndex(idx);out.computeVertexNormals()
+ return out
 }
 ;
 const maps15=new Map(),wet15={value:1}
@@ -2866,10 +2926,10 @@ function strands18(mane,id,long){
  const n=new T.Vector3(v.x,Math.max(0,v.y)*.85,v.z+.01).normalize()
  return v.addScaledVector(n,offset).addScaledVector(new T.Vector3(1,0,0),bend)
  }
- for(let n=0;n<440;n++){
+ for(let n=0;n<570;n++){
  const a=rnd()*Math.PI*2,front=Math.cos(a)>.52
  const start=rnd()*.74,stop=Math.min(1,start+.29+rnd()*.5)
- const fine=n%4===0,w=(fine?.00042:.00123)*(.55+rnd())
+ const fine=n%3===0,w=(fine?.00032:.00099)*(.55+rnd())
  const turn=(rnd()-.62)*.39,phase=rnd()*6.28,shade=.009+rnd()**3*.032
  const swell=(long?.005:.013)*(.25+rnd()),tail=(long?.012:.018)*rnd()
  for(let t=0;t<=10;t++){
@@ -2877,7 +2937,7 @@ function strands18(mane,id,long){
  const angle=a+turn*u+.043*Math.sin(4*u+phase)
  const v=point(angle,f,.0006+Math.sin(Math.PI*u)*swell,front?-.018*Math.sin(u*Math.PI):0)
  if(f>.87)v.y-=tail*((f-.87)/.13)**2
- const r=w*(.065+.94*Math.pow(Math.sin(u*Math.PI),.65))
+ const r=w*(.013+.99*Math.pow(Math.sin(u*Math.PI),.65))
  const startIdx=p.length/3
  for(const d of [-1,1]){
  p.push(v.x+Math.cos(angle)*r*d,v.y+d*r*.21,v.z-Math.sin(angle)*r*d)
@@ -2912,39 +2972,65 @@ function preloadCast18(){
 const collars18=new Map()
 function tailor18(neck,spine,id,skin){
  if(!renderer.isWebGLRenderer||id>=0)return
- const color=id===-3?0x842f28:0xad772f
+ const color=id===-3?0x842f28:0xc68d40
  if(!collars18.has(id)){
  const fabric=new T.MeshStandardMaterial({color,roughness:.79,bumpMap:pores15(512),bumpScale:.0008})
  const group=new T.Group()
  if(id===-1){
- const geo=new T.CylinderGeometry(.088,.109,.046,46,1,true,.27,Math.PI*2-.54)
- const band=new T.Mesh(geo,fabric);const rgb=[];const pos=geo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);const v=(.75+.21*Math.sin(29*x)+.07*Math.cos(220*x)+.12*Math.sin(y*60))*(.94+.18*Math.cos(41*z));rgb.push(v,v,v);pos.setY(i,y-.016*Math.max(0,z*10)**3)}geo.setAttribute("color",new T.Float32BufferAttribute(rgb,3));fabric.vertexColors=true
- fabric.side=T.DoubleSide
- band.position.y=.598
- group.add(band)
- for(const s of [-1,1]){
- const edge=new T.Mesh(new T.TorusGeometry(.088,.0007,5,56,Math.PI*1.36),new T.MeshStandardMaterial({color:0x896735}))
- edge.position.y=.619+s*.002;edge.rotation.set(-Math.PI/2,0,-Math.PI/2+1.005)
- group.add(edge)
+ // Sew the piping to the curved collar instead of using a separate level torus.
+ const geo=new T.CylinderGeometry(.085,.106,.054,64,10,true,.245,Math.PI*2-.49)
+ const band=new T.Mesh(geo,fabric),rgb=[],pos=geo.attributes.position
+ const thread=new T.MeshStandardMaterial({color:0x92632a,roughness:.79})
+ for(let i=0;i<pos.count;i++){
+ const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
+ const lapel=Math.max(0,z*10)**3,edge=ease16((y+.013)/.04)
+ const v=(.85+.15*Math.sin(29*x)+.058*Math.cos(220*x)+.09*Math.sin(y*60))*(.96+.12*Math.cos(41*z))
+ rgb.push(v,v,v)
+ pos.setXYZ(i,x*(.977+.02*edge),y-.021*lapel-.004*Math.sin(27*x),z*(.96+.025*edge))
+ }
+ geo.setAttribute("color",new T.Float32BufferAttribute(rgb,3))
+ geo.computeVertexNormals();fabric.vertexColors=true;fabric.side=T.DoubleSide
+ band.position.y=.592;group.add(band)
+ for(const row of [0,1]){
+ const path=[]
+ for(let i=0;i<=64;i++){
+ const v=new T.Vector3().fromBufferAttribute(pos,row*65+i)
+ v.x*=1.009;v.z*=1.009
+ path.push(v)
+ }
+ band.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(path),64,.00075,4),thread))
  }
  }
- const tube=new T.CylinderGeometry(.073,.084,.205,48,20,true)
+ const width23=[.94,.85,1.06,.83,.79,.87,1][-id-1]
+ const tube=new T.CylinderGeometry(.073,.084,.205,64,32,true)
  const p=tube.attributes.position,colors=[]
  for(let k=0;k<p.count;k++){
  const y=p.getY(k),x=p.getX(k),z=p.getZ(k)
  const tendon=Math.exp(-(((Math.abs(x)-.044-y*.24)/.012)**2))
  const base=sat9((-y-.017)/.081),front=sat9(z/.078)
  const open=id===-2||id===-3
- p.setX(k,x*(1+.31*base*base-.038*Math.exp(-((y/.04)**2))))
+ const throat=Math.exp(-(((y-.011)/.037)**2)),under=ease16((y-.012)/.061)
+ p.setX(k,x*width23*(1+.44*base*base-.082*throat+.092*under+.022*tendon))
  p.setY(k,y-(open?.043:.019)*front*base)
- p.setZ(k,z*(1+.19*base)+front*(.005*tendon+.004*Math.exp(-((y/.024)**2)))+.007*base)
+ p.setZ(k,z*(.91+.18*base+.13*under)+front*(.005*tendon+.003*throat)+.007*base-.006*throat+.016*under)
 
- const shade=.66+.082*tendon-.41*sat9((y+.029+.025*front)/.071)-.14*base*(1-front)+.044*Math.sin(x*43)
+ const collarShadow=Math.exp(-(((y+.024+.027*front)/.016)**2))
+ const shade=.78+.096*tendon-.40*ease16((y+.019+.013*front)/.065)-.15*collarShadow-.12*base*(1-front)+.038*Math.sin(x*43)
  colors.push(shade,shade*.96,shade*.93)
  }
  tube.setAttribute('color',new T.Float32BufferAttribute(colors,3));tube.computeVertexNormals()
- const n=new T.Mesh(tube,new T.MeshStandardMaterial({color:skin,roughness:.77,vertexColors:true,bumpMap:pores15(512),bumpScale:.00034}))
- n.position.set(0,.625,.004);group.add(n)
+ const neckSkin=new T.MeshStandardMaterial({color:skin,roughness:.84,vertexColors:true,bumpMap:pores15(512),bumpScale:.00036})
+ neckSkin.onBeforeCompile=shader=>{
+ shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+ #include <color_fragment>
+ float v23=vBumpMapUv.y;
+ float neckPore23=texture2D(bumpMap,vBumpMapUv*vec2(.76,.36)).g-.75;
+ float neckCrease23=sin(117.*v23+2.4*cos(6.283*vBumpMapUv.x));
+ diffuseColor.rgb*=1.+neckPore23*.27-.055*pow(max(0.,neckCrease23),6.);
+ `)
+ }
+ const n=new T.Mesh(tube,neckSkin)
+ n.position.set(0,.625,.001);group.add(n)
  neckline19(group,id)
  collars18.set(id,group)
  }
@@ -2994,15 +3080,15 @@ stage.add(slate16)
 const fill16=stage.children.find(v=>v.isHemisphereLight&&v!==slate16)
 function portraitLight16(){
  const view=state==='studio'
- fill16.intensity=view?.61:1.12
- moon.position.set(-5.6,4.2,2.75);moon.intensity=view?2.32:2.1
+ fill16.intensity=view?.50:1.12
+ moon.position.set(-5.1,4.95,3.1);moon.intensity=view?2.19:2.1
  rim.position.set(3.1,1.8,-3)
- if(view){rim.color.set(viewerLight?0xe85d1a:0x899eb9);rim.intensity=viewerLight?4.9:1.2}
+ if(view){rim.color.set(viewerLight?0xe85d1a:0x899eb9);rim.intensity=viewerLight?3.55:1.2}
  else rim.intensity=3.2
  lamp15.position.set(view?2.1:-1.35,.43,view?-3.5:-2)
 }
 function skin16(mat,id=-1){
- mat.clearcoat=.27;mat.clearcoatRoughness=.24
+ mat.clearcoat=.20;mat.clearcoatRoughness=.24
  mat.roughness=.88;mat.emissiveIntensity=id>=0?.19:.024
  mat.bumpMap=pores15(1024);mat.bumpScale=.00056
  mat.customProgramCacheKey=()=> 'cheek16'
@@ -3064,25 +3150,46 @@ function skin16(mat,id=-1){
  diffuseColor.rgb=mix(diffuseColor.rgb,mix(profile17,vec3(.014,.011,.013),hairline17),temple17);
  float jawShade19=1.-smoothstep(-.126,-.057,h16.y);
  float soft17=temple17*temple17*(3.-2.*temple17);
- float warm19=soft17*(1.-hairline17)*(.42*(1.-smoothstep(.012,.081,local16.z))+.28*jawShade19);
+ float warm19=soft17*(1.-hairline17)*(.58*(1.-smoothstep(.012,.081,local16.z))+.31*jawShade19);
  diffuseColor.rgb=mix(diffuseColor.rgb,tone19*(.88-.25*jawShade19),warm19);
  float roots17=smoothstep(.065,.093,h16.x)*(1.-smoothstep(.038,.082,local16.z));
- float stubble17=smoothstep(.009,.035,local16.y+.012*sin(local16.z*43.)+.003*sin(local16.z*535.));
+ float rootNoise23=texture2D(bumpMap,vec2(local16.z,h16.y)*.37).g-.75;
+ float stubble17=smoothstep(.005,.042,local16.y+.012*sin(local16.z*43.)+.003*sin(local16.z*535.)+.03*rootNoise23);
  float sideburn17=patch16(vec2(local16.z,h16.y)-vec2(.042,.015),vec2(.015,.042));
  float mask17=roots17*max(stubble17,sideburn17);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.013,.009,.011),mask17);
  float nape17=1.-smoothstep(-.068,.004,local16.z);
  diffuseColor.rgb=mix(diffuseColor.rgb,mix(profile17*.71,vec3(.012,.009,.013),smoothstep(-.10,-.064,h16.y)),nape17);
- float grainMask20=front16*(1.-lens16)*(1.-hairline17);
+ // Blend multiple skin frequencies around the cheek and across the jaw.
+ // Modulate cheek depth below the zygomatic arch and restore the wet lid line.
+ float lowerLid23=patch16(ocular-vec2(0.,-.0055+.002*(ocular.x/.02)*(ocular.x/.02)),vec2(.015,.00115));
+ float underEye23=patch16(ocular-vec2(.002,-.012),vec2(.019,.005));
+ float glabella23=patch16(h16-vec2(.016,.030),vec2(.009,.018));
+ diffuseColor.rgb+=front16*(1.-closed16)*lowerLid23*vec3(.061,.064,.069);
+ diffuseColor.rgb*=1.-front16*(.115*underEye23+.092*glabella23);
+ float skin23=(1.-lens16)*(1.-hairline17)*(1.-mask17);
+ float plane23=patch16(h16-vec2(.083,-.054),vec2(.028,.019));
+ float return23=(1.-smoothstep(-.12,-.074,h16.y))*(1.-smoothstep(.028,.092,local16.z));
+ vec2 uv23=vec2(.7*local16.x-.77*local16.z,h16.y+.21*local16.z);
+ float earShadow23=patch16(vec2(local16.z,h16.y)-vec2(.003,-.032),vec2(.021,.037));
+ float variation23=texture2D(bumpMap,uv23*.043).g-.75;
+ diffuseColor.rgb*=1.+skin23*(variation23*vec3(.36,.47,.52)-.12*plane23-.27*return23-.21*earShadow23);
+ float grainMask20=skin23;
  float beardMask20=beard20*(1.-smoothstep(-.102,-.034,h16.y-.35*h16.x))*smoothstep(.023,.059,h16.x);
  diffuseColor.rgb*=1.+grainMask20*(.32*pore20+.15*mottling20);
- diffuseColor.rgb*=1.-beardMask20*(.18+.41*smoothstep(.032,.18,pore20));
+ // Anisotropic follicles below the cheek, fading out before the sampling limit.
+ vec2 beardUv23=vec2(.85*local16.x-.54*local16.z,local16.y*.56+.26*abs(local16.x));
+ float hairDot23=texture2D(bumpMap,beardUv23*1.54).g;
+ float growth23=smoothstep(.774,.935,hairDot23)*(1.-smoothstep(.0012,.0032,length(fwidth(beardUv23))));
+ diffuseColor.rgb*=1.-beardMask20*(.12+.51*growth23+.27*smoothstep(.032,.18,pore20));
+ float chin23=patch16(h16-vec2(.032,-.122),vec2(.043,.025))*(1.-smoothstep(.069,.098,local16.z));
+ diffuseColor.rgb=mix(diffuseColor.rgb,tone19*.49,.50*chin23);
  float socket16=patch16(h16-vec2(.044,.013),vec2(.030,.015));
  float fold16=patch16(h16-vec2(.024-(h16.y+.05)*.5,-.068),vec2(.003,.024));
  float shade16=.27*socket16+.25*patch16(h16-vec2(.014,-.054),vec2(.013,.005))+.18*patch16(h16-vec2(0.,-.097),vec2(.031,.006))+.115*fold16;
  float moisture16=(1.-orbit20*.86)*front16*rain16*min(1.,.69*patch16(h16-vec2(.01,.063),vec2(.067,.028))+.86*patch16(h16-vec2(.057,-.027),vec2(.03,.017))+patch16(h16-vec2(0.,-.04),vec2(.018,.024)));
  diffuseColor.rgb*=1.-front16*shade16-.24*(1.-smoothstep(-.147,-.118,h16.y));
- `).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=1.-temple17;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+.18*pore20-.35*moisture16-.49*lens16*(1.-closed16),.23,.98);').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=moisture16+2.1*lens16*(1.-closed16);').replace('#include <opaque_fragment>','float wrap19=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);outgoingLight+=diffuseColor.rgb*vec3(.35,.132,.074)*wrap19*front16;outgoingLight+=vec3(.084,.028,.014)*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);\n#include <opaque_fragment>')
+ `).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=1.-temple17;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+.18*pore20-.35*moisture16-.49*lens16*(1.-closed16),.23,.98);').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=moisture16+2.1*lens16*(1.-closed16);').replace('#include <opaque_fragment>','float wrap19=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);outgoingLight+=diffuseColor.rgb*vec3(.35,.132,.074)*wrap19*front16;outgoingLight+=vec3(.058,.021,.011)*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);\n#include <opaque_fragment>')
  }
 }
 function hair16(mane){
@@ -3686,8 +3793,13 @@ function profile19(id){
  const x=points.getX(i),y=points.getY(i),z=points.getZ(i)
  const lobe=(cx,cy,w,h)=>Math.exp(-(((Math.abs(x)-cx)/w)**2+((y-cy)/h)**2))
  const front=sat9((z-.015)/.065)
- points.setXYZ(i,x*(1+jaw*lobe(.062,-.107,.065,.045)),y-chin*lobe(0,-.137,.078,.036),
- z+front*(bridge*lobe(0,-.03,.023,.05)+cheek*lobe(.061,-.043,.027,.029)+brow*lobe(.042,.034,.036,.016)+.7*chin*lobe(0,-.122,.047,.02)))
+ // Round the rear mandible and give the chin a soft return into the throat.
+ const angle23=lobe(.074,-.083,.031,.032)*(1-ease16((z-.012)/.066))
+ const malar23=lobe(.075,-.025,.023,.023)
+ const plane23=lobe(.082,-.055,.022,.021)
+ const lid23=lobe(.043,.006,.021,.009)
+ points.setXYZ(i,x*(1+jaw*lobe(.062,-.107,.065,.045)+.038*malar23-.031*plane23+.044*angle23),y-chin*lobe(0,-.137,.078,.036)-.011*angle23,
+ z+front*(.004*lid23-.003*plane23+bridge*lobe(0,-.03,.023,.05)+cheek*lobe(.061,-.043,.027,.029)+brow*lobe(.042,.034,.036,.016)+.7*chin*lobe(0,-.122,.047,.02)))
  }
  // Smooth the contour rings without washing out the eyes or lip edges.
  const ring=96
@@ -4154,10 +4266,25 @@ function followRunner(dt){
 function nearest16(){
  return units.reduce((a,u)=>!a||u.range<a.range?u:a,null)
 }
+// One selection for the keyboard reticle, fire command and weapon pose.
+function focus22(){
+ let best=null
+ for(const u of units){
+  if(!u.inView||u.hp<=0||u.range>(melee15()?2.65:33))continue
+  if(!best||u.range<best.range)best=u
+ }
+ return best
+}
+function sight22(){
+ if(cursor9)return cursor9
+ const target=focus22()
+ if(!target)return player16.zoom>.65?{x:W*.5,y:H*.5}:null
+ return {x:clamp16(target.x,14,W-14),y:clamp16(target.y-target.h*.55,14,H-14),locked:true}
+}
 function target16(x,y){
  const p=player16
  const pool=units.filter(u=>u.range<=(melee15()?2.65:33))
- let u=x==null?pool.filter(v=>v.inView).sort((a,b)=>a.range-b.range)[0]||pool.sort((a,b)=>a.range-b.range)[0]:pool.filter(v=>v.inView&&Math.abs(v.x-x)<v.w*.6+13&&Math.abs(v.y-v.h*.5-y)<v.h*.54+10).sort((a,b)=>a.range-b.range)[0]
+ let u=x==null?focus22()||pool.sort((a,b)=>a.range-b.range)[0]:pool.filter(v=>v.inView&&Math.abs(v.x-x)<v.w*.6+13&&Math.abs(v.y-v.h*.5-y)<v.h*.54+10).sort((a,b)=>a.range-b.range)[0]
  if(u&&x==null){
  const a=angle16(Math.atan2(u.wx-p.x,u.ws-p.s)-p.yaw)
  p.targetYaw=u.inView?null:p.yaw+a
@@ -4222,7 +4349,8 @@ function stalk16(u,dt){
  clothStep16(a,dt)
  const base=a.root.position.clone().project(cam16),top=a.root.position.clone();top.y+=u.big?2.96:2.04;top.project(cam16)
  u.x=(1+base.x)*W/2;u.y=(1-base.y)*400;u.h=Math.abs(top.y-base.y)*400;u.w=u.h*(u.id===18?1.09:u.big?.59:.42)
- u.inView=base.z<1&&base.z>0&&Math.abs(base.x)<1.05
+ const facing=(q.x-p.x)*Math.sin(p.view)+(q.s-p.s)*Math.cos(p.view)
+ u.inView=facing>0&&base.z<1&&base.z>0&&Math.abs(base.x)<1.05&&u.y>0&&u.y-u.h<H
  if(u.inView&&u.hp<u.max&&!u.big){ctx.fillStyle='#e85d1a';ctx.fillRect(u.x-24,u.y-u.h,48*u.hp/u.max,4)}
 }
 function progress16(){
@@ -4257,7 +4385,7 @@ function tickBattle(dt){
  progress16();proximity21(dt,true);follow16(cam16,true);ctx.clearRect(0,0,W,H)
  for(const u of units)stalk16(u,dt)
  if(!life){panel('lost','<h2>'+tr('রাত এখনো বাকি','The night continues')+'</h2>'+menuButton('continue15()','আবার খেলো','Retry')+menuButton('route()','সব অধ্যায়','Chapters')+menuButton('home()','মেনু','Menu'),bosses[level]);return}
- if(held16('fire'))command('fire')
+ if(held16('fire'))key16('fire')
  if(trigger9&&cursor9&&gun[1]===24)command('fire',cursor9.x,cursor9.y)
  settle16(dt);updateGun9(dt)
  avatar16.root.position.set(p.x,height16(p.x,p.s)-1.46,-p.s)
@@ -4273,7 +4401,10 @@ function tickBattle(dt){
  if(p.zoom>.65){
   eye.position.y=.48*(1-ease16((p.zoom-.65)/.35))
   drawGun()
- }else motion.mx=motion.my=0
+ }else{
+  const muzzle=avatar16.grip.localToWorld(new T.Vector3(0,.054,[0,.164,.56,.65,.96,0,0][weapon15])).project(cam16)
+  motion.mx=(1+muzzle.x)*W/2;motion.my=(1-muzzle.y)*H/2
+ }
  traces9(dt);hazard15(dt);gunFX(dt);bossHUD15()
  el('flash').style.opacity=impact;guide16()
 }
