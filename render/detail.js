@@ -85,7 +85,7 @@ function pavement17(m){
  const base=m.onBeforeCompile,cache=m.customProgramCacheKey()
  m.customProgramCacheKey=()=>cache+'-street17'
  m.onBeforeCompile=function(s,r){
- base.call(this,s,r)
+ base.call(this,s,r);horizon18(s)
  Object.assign(s.uniforms,{masks17:{value:footMasks17},now17:stepClock17,wet17:wet15,high17:budget17})
  s.vertexShader='varying vec2 surface17;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nsurface17=(modelMatrix*vec4(transformed,1.)).xz;')
  s.fragmentShader='varying vec2 surface17;uniform vec4 masks17[12];uniform float wet17,high17,now17;\n'+s.fragmentShader
@@ -249,7 +249,7 @@ function debris17(x,s,j){
  }
  g.computeVertexNormals()
  const mat=new T.MeshStandardMaterial({color:[0x654235,0x53443a,0x655850,0x6e4d39,0x443e35][k],map:grain16.rough,normalMap:grain16.normal,normalScale:new T.Vector2(.81,.81),roughness:.79})
- rubbleForms17.push(new T.Mesh(g,mat))
+ scan18(mat,4,1,1);rubbleForms17.push(new T.Mesh(g,mat))
  }
  for(let k=0;k<11;k++){
  const o=rubbleForms17[(k+j)%5].clone(),a=k*2.39+j,d=k<4?.28:.49+.25*Math.sin(k*2.4+j)
@@ -258,7 +258,7 @@ function debris17(x,s,j){
  o.position.set(xx,height16(xx,z)-1.46+h*.32,-z)
  o.rotation.set(.32*Math.sin(a),a,.25*Math.cos(a))
  o.scale.set(k<4?.76:.31,h,k<4?.64:.22)
- o.castShadow=k<4;o.receiveShadow=true;cast.add(o)
+ o.userData.height18=o.scale.y;debrisMeshes18.push(o);o.castShadow=k<4;o.receiveShadow=true;cast.add(o)
  }
 }
 const glowKey17=new T.PointLight(0xffc399,0,7)
@@ -266,5 +266,5 @@ function searchLight17(){
  const p=player16
  const sin=Math.sin(p.view),cos=Math.cos(p.view)
  glowKey17.position.set(p.x+sin*1.9-cos*1.35,1.04,-p.s-cos*1.9-sin*1.35)
- glowKey17.intensity=11.4+.53*Math.sin(clock*3.7)
+ glowKey17.intensity=7.4+.53*Math.sin(clock*3.7)
 }

@@ -8,11 +8,12 @@ const errors=[]
 p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,320))})
 p.on('pageerror',e=>errors.push(e.message))
 p.on('response',r=>{if(r.status()>=400)errors.push(r.status())})
-const dir='qa/screenshots/manual-movement'
+const dir=process.argv[2]||'qa/screenshots/manual-movement'
 fs.mkdirSync(dir,{recursive:true})
 try{
 await p.addInitScript(()=>{window.requestAnimationFrame=()=>{}})
 await p.goto('http://127.0.0.1:'+server.address().port+'/AI-NISHI/',{timeout:120000})
+await p.evaluate(async()=>{await window.scansReady18;preloadCast18();await Promise.all([...sheets.values()].map(i=>i.decode()))})
 await p.evaluate(()=>{hero=1;level=1;muted=true;fight()})
 await p.waitForTimeout(500)
 const state=await p.evaluate(()=>{

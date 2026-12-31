@@ -14,6 +14,7 @@ page.on('response',r=>{if(r.status()>=400)errors.push(r.url().slice(0,120))})
 const base='http://127.0.0.1:'+server.address().port+'/AI-NISHI/'
 await page.goto(base)
 assert.equal(await page.evaluate(()=>state),'home')
+if(full){await page.evaluate(()=>window.scansReady18);assert(await page.evaluate(()=>scanData18.filter(row=>row.length===3&&row.every(t=>t.naturalWidth>0)).length===7))}
 await (await import('../qa/movement.mjs')).default(page,assert,full)
 if(fs.existsSync('qa/check.mjs'))await (await import('../qa/check.mjs')).default(page,full,base,assert)
 await page.waitForTimeout(250)

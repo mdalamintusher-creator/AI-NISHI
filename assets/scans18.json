@@ -1,0 +1,73 @@
+[
+  {
+    "id": "road_damaged",
+    "name": "Road Damaged",
+    "authors": {
+      "Dimitrios Savva": "All"
+    },
+    "license": "CC0-1.0",
+    "page": "https://polyhaven.com/a/road_damaged",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/road_damaged/road_damaged_{diff,nor_gl,arm}_1k.jpg"
+  },
+  {
+    "id": "weathered_planks",
+    "name": "Weathered Planks",
+    "authors": {
+      "Dario Barresi": "Processing",
+      "Dimitrios Savva": "Photography"
+    },
+    "license": "CC0-1.0",
+    "page": "https://polyhaven.com/a/weathered_planks",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_{diff,nor_gl,arm}_1k.jpg"
+  },
+  {
+    "id": "brown_mud_rocks_01",
+    "name": "Brown Mud Rocks 01",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "license": "CC0-1.0",
+    "page": "https://polyhaven.com/a/brown_mud_rocks_01",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_rocks_01/brown_mud_rocks_01_{diff,nor_gl,arm}_1k.jpg"
+  },
+  {
+    "id": "cracked_red_ground",
+    "name": "Cracked Red Ground",
+    "authors": {
+      "Amal Kumar": "All"
+    },
+    "license": "CC0-1.0",
+    "page": "https://polyhaven.com/a/cracked_red_ground",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cracked_red_ground/cracked_red_ground_{diff,nor_gl,arm}_1k.jpg"
+  },
+  {
+    "id": "brick_gravel",
+    "name": "Brick Gravel",
+    "authors": {
+      "Dimitrios Savva": "All"
+    },
+    "license": "CC0-1.0",
+    "page": "https://polyhaven.com/a/brick_gravel",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_gravel/brick_gravel_{diff,nor_gl,arm}_1k.jpg"
+  },
+  {
+    "id": "worn_cracked_plaster",
+    "name": "Worn Cracked Plaster",
+    "authors": {
+      "Amal Kumar": "All"
+    },
+    "license": "CC0-1.0",
+    "page": "https://polyhaven.com/a/worn_cracked_plaster",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_cracked_plaster/worn_cracked_plaster_{diff,nor_gl,arm}_1k.jpg"
+  },
+  {
+    "id": "rusty_metal_02",
+    "name": "Rusty Metal 02",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "license": "CC0-1.0",
+    "page": "https://polyhaven.com/a/rusty_metal_02",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_{diff,nor_gl,arm}_1k.jpg"
+  }
+]

@@ -31,8 +31,8 @@ function arena16(){
  avatar16=actor(-1-hero)
  avatar16.body.traverse(o=>{if(!o.isMesh)return;if(o.geometry===shirt)clothe(o,-hero-1,"back");if(o.geometry===hem)clothe(o,-hero-1,"backHem");if(o.geometry===wrap)clothe(o,-hero-1,"backWrap")})
  if(hero===3||hero===4)avatar16.body.scale.setScalar(.91)
- terrain16();resetEffects17();initTraffic16();beams16();cast.add(shafts16,glowKey17);makeMarkers16();cast.add(case16,beacon16)
- rubble16.length=0
+ terrain16();resetEffects17();initTraffic16();beams16();cast.add(shafts16,glowKey17,torch18,torch18.target);makeMarkers16();cast.add(case16,beacon16)
+ debrisMeshes18.length=0;rubble16.length=0
  for(let j=0;j<10;j++){
  const x=(movable16()&&j<=1?-1:j%2?1:-1)*(2.1+.47*Math.sin(j*7)),s=7+j*8
  rubble16.push({x,s,w:.94,d:.93})
@@ -213,9 +213,9 @@ function tickBattle(dt){
  laneLight12.position.set(p.x+1,1,-p.s-2);cold12.position.set(-3,.8,-p.s-3)
  moon.position.set(-4,8,-p.s);moon.target.position.z=-p.s-4;rim.position.z=-p.s-4
  lamp15.position.set(p.x-1,.4,-p.s-1)
- skyTex.repeat.set(.94,.965);skyTex.offset.set(.03+Math.sin(p.view)*.18+p.x*.004,.018)
+ skyTex.repeat.set(.94,.78);skyTex.offset.set(.03+Math.sin(p.view)*.18+p.x*.004,.004)
  blast.position.set(p.x+.36,.03,-p.s-.61);blast.intensity=flare*148
- shafts16.position.z=roadside13.position.z;searchLight17();drive16(dt);shadows17();effects17(dt);reflect13();renderer.render(stage,cam16)
+ shafts16.position.z=roadside13.position.z;depth18();light18();searchLight17();drive16(dt);shadows17();effects17(dt);reflect13();renderer.render(stage,cam16)
  traces9(dt);hazard15(dt);gunFX(dt);bossHUD15()
  el('flash').style.opacity=impact;guide16()
 }

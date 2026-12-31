@@ -11,9 +11,9 @@ function portraitLight16(){
  else rim.intensity=3.2
  lamp15.position.set(view?2.1:-1.35,.43,view?-3.5:-2)
 }
-function skin16(mat){
+function skin16(mat,id=-1){
  mat.clearcoat=.42;mat.clearcoatRoughness=.24
- mat.roughness=.88;mat.emissiveIntensity=.032
+ mat.roughness=.88;mat.emissiveIntensity=id>=0?.19:.024
  mat.bumpMap=pores15(1024);mat.bumpScale=.00056
  mat.customProgramCacheKey=()=> 'cheek16'
  mat.onBeforeCompile=shader=>{
@@ -38,16 +38,18 @@ function skin16(mat){
  diffuseColor.rgb=mix(diffuseColor.rgb,flesh16*(.75-.5*exp(-abs(ocular.y-edge16)*1200.)),closed16*lid16*cover16);
  // Reproject the cheek rather than stretching the background behind the ear.
  float jaw17=1.-smoothstep(-.138,-.052,local16.y);
- float temple17=max(1.-smoothstep(.027,.117-.013*jaw17,local16.z),smoothstep(.051,.103,h16.x+.015*jaw17));
+ float temple17=max(1.-smoothstep(.023,.098,local16.z),smoothstep(.047,.086,h16.x+.017*jaw17));
  vec2 crop17=vec2(mapTransform[0][0],mapTransform[1][1]);
  vec2 center17=mapTransform[2].xy+.5*crop17;
  vec2 cheek17=center17+crop17*vec2(sign(local16.x)*.23,-.111);
  vec3 base17=texture2D(map,cheek17).rgb*.46+
  texture2D(map,cheek17+crop17*vec2(.018,-.029)).rgb*.27+
  texture2D(map,cheek17+crop17*vec2(-.023,.016)).rgb*.27;
- float hairline17=smoothstep(.014,.054,local16.y+.21*max(0.,.064-local16.z));
+ float hairline17=smoothstep(.024,.069,local16.y+.21*max(0.,.064-local16.z));
  float beard17=1.-smoothstep(-.13,-.061,local16.y);
- vec3 profile17=base17*vec3(1.09,.975,.88)*(.85-.27*beard17);
+ vec2 wrap18=vec2(.259+.059*clamp((.092-local16.z)*10.,0.,1.),clamp((local16.y-.01)*2.9,-.33,.12));
+ vec3 cheek18=texture2D(map,center17+wrap18*crop17).rgb;
+ vec3 profile17=mix(base17,cheek18,.52*(1.-smoothstep(-.052,.003,h16.y)))*vec3(1.12,.986,.88)*(.85-.27*beard17);
  profile17*=1.-.23*patch16(h16-vec2(.097,-.029),vec2(.014,.026));
  diffuseColor.rgb=mix(diffuseColor.rgb,mix(profile17,vec3(.014,.011,.013),hairline17),temple17);
  float roots17=smoothstep(.065,.093,h16.x)*(1.-smoothstep(.038,.082,local16.z));

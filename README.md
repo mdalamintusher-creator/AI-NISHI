@@ -22,3 +22,9 @@ This is a third-person action game with a chase prologue. Detailed scenic backpl
 Open Settings or Pause and choose Graphics. Auto lowers render resolution on small coarse-pointer screens. High increases pixel density. Lite reduces resolution, disables rain ripples on the road and limits the number of impact droplets. The separate resolution slider multiplies the preset. The selection stays with this browser.
 
 Run `node qa/polish.mjs qa/screenshots/graphics-17` to capture all portrait angles and gameplay. Use `node qa/mobile.mjs` for touch layout and the Lite preset. Run `node qa/traffic.mjs` for the moving vehicle. Existing chapter rules and inputs are unchanged.
+
+## 0.18 · Surface maps and lighting
+
+Keep surfaces18.js beside index.html in addition to the original scripts. The offline build embeds the maps directly. Normal builds do not require external downloads for the art. To regenerate surfaces18.js, use the 1K JPG files in assets/scans18.json with the original filenames, ImageMagick and `node scripts/textures18.mjs /path/to/maps`.
+
+The WebGL QA checks all seven texture sets in the hosted and single-file builds. Capture this release with `node qa/polish.mjs qa/screenshots/graphics-18` and `node qa/traffic.mjs qa/screenshots/graphics-18`. The first script checks the viewer and the second checks a chapter 2 encounter with the moving car.

@@ -1,4 +1,11 @@
 # NISHI release audit
+## 0.18 · Wet streets and portrait detail
+
+- Local scanned diffuse, normal and ARM maps now cover asphalt, wood, wet earth, dry ground, loose masonry, plaster and rust. The original maps remain available during texture decoding. Both builds include all 21 maps.
+- The ground fades into the matching camera projection at its far edge. Distant debris recedes below the surface. A shoulder light follows player heading. Character sheets start loading before the first encounter. The station has a three-section passenger coach.
+- Hero hair has tapered locks. Close-ups use curved cheek UVs, neck contours and additional garment geometry. The game still uses procedural figures and illustrated backgrounds, so profile texture seams and parallax limitations can remain.
+- Verified in Chromium 141 with npm run verify, WebGL movement and offline texture checks, mobile settings, portrait and vehicle captures. These are automated tests with accelerated simulation and software WebGL, not physical device benchmarks.
+
 ## 0.17 · Graphics
 
 - Character close-ups use higher mesh density, reshaped jaw and hairline, cheek-color sampling, sculpted ears and procedural fibers. Clothing uses distance-filtered weave and uneven wet patches. Weapon props have individual trim.

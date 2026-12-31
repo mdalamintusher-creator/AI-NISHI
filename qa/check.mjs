@@ -1,6 +1,6 @@
 import {glbTest} from './glb.mjs'
 export default async function check(p,full,base,assert){
- if(full){await p.goto('file://'+process.cwd()+'/offline.html',{timeout:90000});await p.evaluate(()=>{hero=1;level=5;fight()});return}
+ if(full){await p.goto('file://'+process.cwd()+'/offline.html',{timeout:90000});await p.evaluate(()=>window.scansReady18);await p.evaluate(()=>{hero=1;level=5;fight()});assert(await p.evaluate(()=>scanData18.length===7&&terrainMesh16.material.userData.scanned===4));return}
  console.log('GLB and portrait')
  await p.goto(base)
  await glbTest(p,assert)
