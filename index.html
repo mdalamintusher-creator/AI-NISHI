@@ -1,4 +1,4 @@
-<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NISHI • The Last Survivor</title><meta name="description" content="বাংলাদেশ ২০৫০। আট বিভাগ, দশ অধ্যায়। পুরান ঢাকার গলি থেকে সুন্দরবন পর্যন্ত নিশির হাত থেকে বেঁচে ফিরতে পারবে?">
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>নিশি | প্রকৃতি যখন প্রতিশোধ নেয় | NISHI THE LAST SURVIVOR</title><meta name="description" content="বাংলাদেশ ২০৫০। আট বিভাগ, দশ অধ্যায়। পুরান ঢাকার গলি থেকে সুন্দরবন পর্যন্ত নিশির হাত থেকে বেঁচে ফিরতে পারবে?">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#080e10;color:#fff9e7;font:16px Arial,'Noto Sans Bengali',sans-serif;overflow:hidden;user-select:none}canvas,#scene,.screen,#art{position:absolute;inset:0;width:100%;height:100%}#scene{background:radial-gradient(ellipse,#34565c,#05090c)}.screen{display:flex;flex-direction:column;justify-content:center;padding:6vw;background:linear-gradient(90deg,#04090bee,transparent 88%)}#art{left:auto;width:min(58%,57vh);background-position:right center;background-size:auto 100%;mask-image:linear-gradient(90deg,transparent 19%,#000 54%);opacity:.88;pointer-events:none}
 #panel{max-width:550px;z-index:1}h1{margin:0;font:bold clamp(76px,13vw,190px)/.97 Georgia;letter-spacing:-.065em;color:#f1e6ca;text-shadow:0 4px 50px #b0382533}h2{font-size:clamp(27px,4vw,56px);margin:12px 0;line-height:1.3}small,.mono{font: bold 12px monospace;letter-spacing:2px;color:#f2b076}p{line-height:1.6;color:#e0e3df;max-width:420px;text-shadow:0 2px 3px black}.subtitle{font: bold clamp(11px,1.3vw,19px) monospace;letter-spacing:.39em;margin:10px 0 24px}
@@ -678,7 +678,7 @@ function resetChase(){
  athlete=actor(-1-hero);chase.add(athlete.root);
  athlete.root.rotation.y=Math.PI;
  const h=hero===3||hero===4?.90:1;
- athlete.body.scale.setScalar(h);
+ proportion19(athlete);
  stepWidth=h*[.76,.72,.79,.765,.765,.72,.76][hero];
  stepTime=stepFrom=stepTo=queuedSteps.length=0;
  pursuer=actor(14);chase.add(pursuer.root);
@@ -687,17 +687,7 @@ function resetChase(){
  const flame=new T.PointLight(0xff4818,1.84,3.25);
  flame.position.set(.4,1.26,-.65);pursuer.root.add(flame);
 
- athlete.body.traverse(o=>{
-  if(!o.isMesh)return;
-  const a=o.geometry;
-  if(a===shirt)clothe(o,-hero-1,'back');
-  if(a===hem)clothe(o,-hero-1,'backHem');
-  if(a===wrap)clothe(o,-hero-1,'backWrap');
-  if(a===thigh&&[0,4,5].includes(hero)){
-   o.position.y=-.348;o.scale.set(.66,.295,.63)
-  }
-  
- });
+ rear19(athlete,true);
  const rim=new T.DirectionalLight(0xffbb79,3.12);rim.position.set(3,3,-3);chase.add(rim);
  syncBarriers(0);
 }
@@ -1662,7 +1652,7 @@ function human(id,root,body,coat,skin,woman,big,friendly,hot){
  if(id===-6||id===-7){
  spine.scale.x=custom15.build;hips.scale.z=Math.sqrt(custom15.build)
  torso.material=torso.material.clone();torso.material.color.setHSL(custom15.tint/360,.44,.68)
- face.material=face.material.clone();face.material.color.multiplyScalar(custom15.tone);skin16(face.material)
+ face.material=face.material.clone();face.material.color.multiplyScalar(custom15.tone);skin16(face.material,id)
  }
  const clamp=x=>Math.min(1,Math.max(0,x));
  const living=rig15(id,head,face,spine,bones,hips);return {root,body,bones,hips,head,spine,hunt(t,reach){living(t);
@@ -1789,10 +1779,10 @@ function actor(id){
  }}
  tail=pivot(body,0,1,-.8);put(tail,trunk,0x2a4861,0,.18,-.53,.13,1.32,.13).rotation.x=-1.17
  }else{
- const woman=[-2,-5,-6,9,12,14,17,23].includes(id),skin=friendly?0xb26c48:big?0x524845:0x827764;
+ const woman=[-2,-5,-6,9,12,14,17,23].includes(id),skin=friendly?tones19[-1-id]:big?0x524845:0x827764;
  const coat=friendly?[0xe8ab32,0x264696,0x862b31,0xe4e8ef,0xeff1eb,0x148681,0x405863][-id-1]:[0,0x744336,0xb69a61,0x446b54,0xb58a60,0x333139,0x37616d,0x494b30,0xc0c6c6,0x752e46,0x293f33,0x222836,0x23737d,0x292737,0x572933,0x4f2921,0,0xb5ced6,0,0x876044,0x214e4e,0x445963,0x5f4142,0x672241][id];
  const hot=[5,15,19,22,23].includes(id);
- const rig=human(id,root,body,coat,skin,woman,big,friendly,hot);if(id===16)leviathan15(rig);pollution15(rig,id);gear15(rig,id);rig.id=id;clothRig16(rig,id);return rig
+ const rig=human(id,root,body,coat,skin,woman,big,friendly,hot);if(id===16)leviathan15(rig);pollution15(rig,id);gear15(rig,id);rig.id=id;if(friendly){proportion19(rig);dressAO19(rig)}clothRig16(rig,id);return rig
  }
  return {root,body,animate(t,p,won=false){
  let phase=t*(big?4:6.4)+id,step=Math.sin(phase),hit=Math.max(0,(p-.79)/.21);
@@ -1867,7 +1857,7 @@ function preview(dt){
  const compact=W/H<.94,animal=stageIndex===24;
  const d=(compact?4.25:3.02)*(closeUp?(animal?.77:compact?.50:.42):1);
  lens.aspect=W/H;lens.updateProjectionMatrix();
- const y=closeUp?(animal?1:1.565):1.02;
+ const y=(closeUp?(animal?1:1.565):1.02)*(stageIndex<7&&!imported15?model.body.scale.y:1);
  model.root.position.set(compact?0:d*W/H*.176,-y+(compact?.119*d:0),-d);
  model.root.rotation.y=(compact?0:-.28)+Math.sin(t*.84)*.177+spin;
  const strike=showAction&&stageIndex>=7?.64+.36*(1-Math.cos(t*3.6))*.5:0;
@@ -2206,8 +2196,8 @@ function ear17(head,side,tone,big){
  const ridge=Math.exp(-((r-.82)**2)/.012)+.47*Math.exp(-((r-.53)**2)/.008)*(.7+.3*y)
  const lift=.014+.005*ridge-.0035*bowl-.012*Math.pow(r,12)
  xyz.push(side*(lift+.004*y*r),.033*y*r,.018*x*r*(1+.18*y)-.006*r*y)
- const shade=.82+.21*ridge-.49*bowl-.12*r**8
- color.push(shade*1.1,shade*.92,shade*.85)
+ const shade=.86+.16*ridge-.32*bowl-.07*r**8
+ color.push(shade*1.05,shade*.965,shade*.94)
  if(i&&j){let k=j*stride+i;index.push(k-stride-1,k-1,k,k-stride-1,k,k-stride)}
  }
  }
@@ -2571,6 +2561,157 @@ function speedBlur16(){
  fx.restore()
 }
 ;
+// Distances in metres. Preserve the native weapon grip pivot on every hero.
+const builds19=[
+ [1,1,1,1],[.96,.97,.97,1.025],[1.05,1.045,1.08,1],
+ [.839,.89,.88,1.11],[.806,.852,.858,1.14],[.969,.979,.975,1.015],[1.019,1.012,1.02,.99]]
+function proportion19(a){
+ const [x,y,z,h]=builds19[-a.id-1]
+ a.body.scale.set(x,y,z)
+ a.head.scale.set(h*y/x,h,h*y/z)
+ if(a.id===-4||a.id===-5){
+ for(const b of a.bones){b.hand.scale.setScalar(.95);b.foot.scale.setScalar(.965)}
+ }
+}
+const occlusion19=new Map()
+function ambient19(mesh,zone){
+ const g=mesh.geometry
+ if(!g.attributes.uv||!renderer.isWebGLRenderer)return
+ const key=g.uuid+zone
+ if(!occlusion19.has(key)){
+ const geo=g.clone(),p=geo.attributes.position,values=[]
+ for(let i=0;i<p.count;i++){
+ const x=Math.abs(p.getX(i)),y=p.getY(i),z=Math.abs(p.getZ(i))
+ const pocket=(a,b)=>Math.exp(-((a/b)**2))
+ let ao=1
+ if(zone==='torso')ao-=.41*pocket(y-.577,.047)*pocket(x,.147)+.26*pocket(y-.373,.117)*pocket(x-.19,.052)+.18*pocket(y-.018,.06)
+ if(zone==='arms')ao-=.27*pocket(y+.32,.074)+.24*pocket(y,.09)*pocket(z,.051)
+ if(zone==='legs')ao-=.24*pocket(y+.39,.092)+.17*pocket(y,.09)
+ values.push(ao,ao,ao)
+ }
+ if(g===sleeve){
+ for(let i=0;i<p.count;i++){
+ const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+ const cap=sat9((y+.042)/.12),crease=Math.exp(-(((y+.293)/.048)**2))
+ const ripple=crease*.032*Math.sin(y*148+x*23+z*21)
+ const gain=1+.065*cap+ripple
+ p.setXYZ(i,x*gain,y+cap*(.014-.008*(x*x+z*z)/.009),z*gain)
+ }
+ geo.computeVertexNormals()
+ }
+ if(zone==='legs'&&g===thigh){
+ for(let i=0;i<p.count;i++){
+ const y=p.getY(i),fade=sat9((y+.13)/.19)
+ p.setXYZ(i,p.getX(i)*(1-.21*fade),y-.078*fade*fade,p.getZ(i)*(1-.26*fade))
+ }
+ geo.computeVertexNormals()
+ }
+ geo.setAttribute('color',new T.Float32BufferAttribute(values,3))
+ occlusion19.set(key,geo)
+ }
+ mesh.userData.wardrobe19=g
+ mesh.geometry=occlusion19.get(key)
+ mesh.material.vertexColors=true
+}
+function dressAO19(a){
+ if(a.id>=0)return
+ finish19(a)
+ a.body.traverse(o=>{
+ if(!o.isMesh)return
+ if(o.geometry===shirt)ambient19(o,'torso')
+ if(o.geometry===sleeve||o.geometry===fore)ambient19(o,'arms')
+ if(o.geometry===thigh||o.geometry===calf)ambient19(o,'legs')
+ })
+}
+
+const shoes19=new Map()
+function finish19(a){
+ if(!renderer.isWebGLRenderer)return
+ if(!shoes19.has(a.id)){
+ const leather=new T.MeshStandardMaterial({color:a.id===-1?0x4a3124:a.id===-2?0x321d25:0x24242a,roughness:.58,bumpMap:pores15(512),bumpScale:.0014})
+ const thread=new T.MeshStandardMaterial({color:a.id===-1?0x97704e:0x666367,roughness:.84})
+ const seams=new T.Group()
+ const seam=(points,r)=>{
+ const curve=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)))
+ seams.add(new T.Mesh(new T.TubeGeometry(curve,14,r,5),thread))
+ }
+ seam([[-.069,-.059,.119],[-.053,-.027,.116],[0,-.012,.107],[.053,-.027,.116],[.069,-.059,.119]],.0015)
+ for(let j=0;j<3;j++){
+ const y=.027-j*.012,z=.106+j*.023
+ seam([[-.038,y-.012,z-.009],[0,y+.003,z],[.038,y-.012,z+.009]],.003)
+ }
+ shoes19.set(a.id,{leather,seams})
+ }
+ for(const b of a.bones){
+ const {leather,seams}=shoes19.get(a.id)
+ const cuff=b.elbow.children.find(m=>m.geometry===trunk&&Math.abs(m.position.y+.284)<.001)
+ if(cuff){
+ const sleeveMat=b.elbow.children.find(m=>m.geometry===fore)?.material
+ if(sleeveMat){
+ cuff.material=sleeveMat.clone()
+ cuff.material.vertexColors=false
+ cuff.material.color.setScalar(.66)
+ cuff.scale.set(.099,.034,.098)
+ }
+ }
+ const upper=b.foot.children.find(o=>o.geometry===boot)
+ if(upper){upper.material=leather;b.foot.add(seams.clone())}
+ }
+ if(a.id===-4||a.id===-5){
+ const textile=new T.MeshStandardMaterial({color:a.id===-5?0x292641:0x243143,bumpMap:pores15(512),bumpScale:.002,roughness:.83})
+ for(const m of a.spine.children)if(m.geometry===oval&&m.position.z<-.15)m.material=textile
+ const piping=new T.CatmullRomCurve3([[-.192,.25,-.23],[-.154,.45,-.227],[0,.536,-.235],[.154,.45,-.227],[.192,.25,-.23]].map(v=>new T.Vector3(...v)))
+ a.spine.add(new T.Mesh(new T.TubeGeometry(piping,28,.005,6),new T.MeshStandardMaterial({color:0x898374})))
+ shape(a.spine,block,0xb7a479,.105,.225,-.322,.012,.047,.007)
+ shape(a.spine,block,0x966446,0,.371,-.302,.079,.052,.006)
+ }
+}
+
+// Cloned vertex buffers must keep their wardrobe identity in rear views.
+function rear19(a,runner){
+ a.body.traverse(o=>{
+ if(!o.isMesh)return
+ const source=o.userData.wardrobe19||o.geometry
+ if(source===shirt){
+ clothe(o,a.id,'back')
+ o.material.vertexColors=!!o.geometry.attributes.color
+ }
+ if(source===hem)clothe(o,a.id,'backHem')
+ if(source===wrap)clothe(o,a.id,'backWrap')
+ if(runner&&source===thigh&&[-1,-5,-6].includes(a.id)){
+ o.position.y=-.348;o.scale.set(.66,.295,.63)
+ }
+ })
+}
+
+// Diffuse skin under the slate key. Individual base tones keep the ear,
+// wrist and neck from inheriting the same orange material for every hero.
+const tones19=[0xbd8a73,0x976653,0xaa7661,0xb87d63,0xc99278,0xbb8469,0xab7966]
+
+function neckline19(group,id){
+ if([-1,-2,-6].includes(id))return
+ const color=[0,0x29315b,0x582332,0xc3c6ce,0xd0d7df,0x174554,0x393d46][-1-id]
+ const band=new T.MeshStandardMaterial({color,roughness:.84,side:T.DoubleSide,bumpMap:pores15(512),bumpScale:.0006})
+ const pos=[],uv=[],tri=[],shades=[]
+ for(let i=0;i<=44;i++){
+ const u=i/44,t=.29+u*(Math.PI*2-.58),x=Math.sin(t),z=Math.cos(t)
+ const lapel=Math.max(0,z)**4
+ for(let j=0;j<=4;j++){
+ const v=j/4,r=.081+.022*v+.009*v*v
+ const value=.63+.16*Math.cos(4.4*v)+.07*Math.sin(21*t)+.055*Math.cos(39*t+v*.6)+.075*x
+ shades.push(value,value,value)
+ pos.push(x*r*(1+.25*v),.619-.053*v-.072*lapel-.013*x*x*v,z*r+.003+.016*lapel*v)
+ uv.push(u,v)
+ if(i&&j){const k=i*5+j;tri.push(k-6,k-5,k,k-6,k,k-1)}
+ }
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ g.setAttribute('color',new T.Float32BufferAttribute(shades,3));band.vertexColors=true
+ g.setIndex(tri);g.computeVertexNormals()
+ group.add(new T.Mesh(g,band))
+}
+;
 const maps15=new Map(),wet15={value:1}
 function pores15(size){
  if(maps15.has(size))return maps15.get(size)
@@ -2690,6 +2831,7 @@ function light18(){
 const locks18=new Map()
 function strands18(mane,id,long){
  if(id>=0||!renderer.isWebGLRenderer)return
+ fitHair20(mane,id,long)
  if(!locks18.has(id)){
  const p=[],c=[],idx=[]
  let seed=391-id*61
@@ -2765,18 +2907,24 @@ function tailor18(neck,spine,id,skin){
  group.add(edge)
  }
  }
- const tube=new T.CylinderGeometry(.074,.079,.205,36,5,true)
+ const tube=new T.CylinderGeometry(.073,.084,.205,48,20,true)
  const p=tube.attributes.position,colors=[]
  for(let k=0;k<p.count;k++){
  const y=p.getY(k),x=p.getX(k),z=p.getZ(k)
  const tendon=Math.exp(-(((Math.abs(x)-.044-y*.24)/.012)**2))
- if(z>0)p.setZ(k,z+.006*tendon+.004*Math.exp(-((y/.024)**2)))
- const shade=.62+.08*tendon-.24*Math.max(0,y/.106)
+ const base=sat9((-y-.017)/.081),front=sat9(z/.078)
+ const open=id===-2||id===-3
+ p.setX(k,x*(1+.31*base*base-.038*Math.exp(-((y/.04)**2))))
+ p.setY(k,y-(open?.043:.019)*front*base)
+ p.setZ(k,z*(1+.19*base)+front*(.005*tendon+.004*Math.exp(-((y/.024)**2)))+.007*base)
+
+ const shade=.66+.082*tendon-.41*sat9((y+.029+.025*front)/.071)-.14*base*(1-front)+.044*Math.sin(x*43)
  colors.push(shade,shade*.96,shade*.93)
  }
  tube.setAttribute('color',new T.Float32BufferAttribute(colors,3));tube.computeVertexNormals()
  const n=new T.Mesh(tube,new T.MeshStandardMaterial({color:skin,roughness:.77,vertexColors:true,bumpMap:pores15(512),bumpScale:.00034}))
  n.position.set(0,.625,.004);group.add(n)
+ neckline19(group,id)
  collars18.set(id,group)
  }
  spine.add(collars18.get(id).clone())
@@ -2789,6 +2937,34 @@ function coachFinish18(mat,color){
  }else if(color===0x0b181a){
  mat.metalness=.4;mat.roughness=.13;mat.color.setHex(0x162736)
  }
+}
+
+// Fit the guide surface before generating any of the fine hair ribbons.
+// Shape coordinates are in head space, so both layers move with the same part.
+const groom20=new Map()
+function fitHair20(mane,id,long){
+ if(!groom20.has(id)){
+ const g=mane.geometry.clone(),pos=g.attributes.position
+ const [part,sweep,volume,fringe]=[
+ [-.031,.019,.011,.012],[.001,-.005,.003,0],
+ [.039,-.021,.006,-.012],[-.022,.013,.003,.017],
+ [0,0,.002,-.003],[-.033,.011,.005,.002],[.033,-.013,.009,-.007]
+ ][-id-1]
+ for(let i=0;i<pos.count;i++){
+ const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
+ const s=sat9((y+.017)/.156),front=sat9((z+.032)/.142)
+ const d=x-part+sweep*(1-front)*.65
+ const groove=Math.exp(-((d/.009)**2))
+ const curl=fringe*Math.exp(-(((d-sweep*1.6)/.039)**2))*front
+ const weight=s*s*(3-2*s)
+ const flow=long?sat9((-y-.071)/.31):0
+ pos.setXYZ(i,x+sweep*weight*.68+.0028*Math.tanh(d*70)*weight+flow*.016*Math.sin(y*17+id),
+ y+weight*(volume-.005*groove)-curl,z+.003*front*weight-.013*flow*Math.cos(y*14+x*28))
+ }
+ g.computeVertexNormals()
+ groom20.set(id,g)
+ }
+ mane.geometry=groom20.get(id)
 }
 ;
 // Distances in head-local metres. Texture crops and selfies share the same geometry.
@@ -2805,25 +2981,28 @@ function portraitLight16(){
  lamp15.position.set(view?2.1:-1.35,.43,view?-3.5:-2)
 }
 function skin16(mat,id=-1){
- mat.clearcoat=.42;mat.clearcoatRoughness=.24
+ mat.clearcoat=.27;mat.clearcoatRoughness=.24
  mat.roughness=.88;mat.emissiveIntensity=id>=0?.19:.024
  mat.bumpMap=pores15(1024);mat.bumpScale=.00056
  mat.customProgramCacheKey=()=> 'cheek16'
  mat.onBeforeCompile=shader=>{
  shader.uniforms.rain16=wet15
+ shader.uniforms.beard20={value:({[-1]:.42,[-3]:.76,[-7]:.61})[id]||0}
+ shader.uniforms.tone19={value:new T.Color(tones19[-1-id]||0x827764)}
  shader.vertexShader='varying vec3 local16;varying float closed16;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlocal16=position;closed16=0.;\n#ifdef USE_MORPHTARGETS\nclosed16=position.x<0.?morphTargetInfluences[0]:morphTargetInfluences[1];\n#endif\n')
- shader.fragmentShader='uniform mat3 mapTransform;varying vec3 local16;varying float closed16;uniform float rain16;\nfloat patch16(vec2 d,vec2 w){vec2 p=d/w;return exp(-dot(p,p));}\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+ shader.fragmentShader='uniform float beard20;uniform vec3 tone19;uniform mat3 mapTransform;varying vec3 local16;varying float closed16;uniform float rain16;\nfloat patch16(vec2 d,vec2 w){vec2 p=d/w;return exp(-dot(p,p));}\n'+shader.fragmentShader.replace('#include <map_fragment>',`
  #include <map_fragment>
  vec2 h16=vec2(abs(local16.x),local16.y);
  float front16=smoothstep(.015,.085,local16.z);
  vec2 ocular=h16-vec2(.044,.008);
  float lens16=front16*patch16(ocular,vec2(.021,.008));
  float irisDist=length(ocular*vec2(1.,1.23));
+ float pupil19=1.-smoothstep(.0023,.0042,irisDist);
  float ring16=smoothstep(.005,.007,irisDist)*(1.-smoothstep(.008,.010,irisDist));
- diffuseColor.rgb*=1.-lens16*(.33*ring16+.26*smoothstep(-.001,.006,ocular.y));
+ diffuseColor.rgb*=1.-lens16*(.16*pupil19+.42*ring16+.26*smoothstep(-.001,.006,ocular.y));
  vec2 eyeOffset16=vec2(ocular.x*sign(local16.x),ocular.y);
  float light16=patch16(eyeOffset16-vec2(-.003,.002),vec2(.00135,.00105));
- diffuseColor.rgb+=vec3(.72,.85,.91)*light16*front16*(1.-closed16);
+ diffuseColor.rgb+=vec3(.85,.93,1.)*light16*front16*(1.-closed16);
  float lid16=(1.-smoothstep(.78,1.12,length(ocular/vec2(.026,.011))))*front16;
  vec3 flesh16=texture2D(map,vMapUv-vec2(0.,.068*length(dFdy(vMapUv))/max(length(dFdy(local16)),.0001)*.34)).rgb;
  float edge16=.005-.009*closed16;
@@ -2831,20 +3010,41 @@ function skin16(mat,id=-1){
  diffuseColor.rgb=mix(diffuseColor.rgb,flesh16*(.75-.5*exp(-abs(ocular.y-edge16)*1200.)),closed16*lid16*cover16);
  // Reproject the cheek rather than stretching the background behind the ear.
  float jaw17=1.-smoothstep(-.138,-.052,local16.y);
- float temple17=max(1.-smoothstep(.023,.098,local16.z),smoothstep(.047,.086,h16.x+.017*jaw17));
+ float eyeGuard20=patch16(h16-vec2(.042,.011),vec2(.032,.024));
+ float temple17=1.-smoothstep(.014,.101,local16.z)*(1.-smoothstep(.031,.069,h16.x+.015*jaw17)*(1.-.98*eyeGuard20));
  vec2 crop17=vec2(mapTransform[0][0],mapTransform[1][1]);
  vec2 center17=mapTransform[2].xy+.5*crop17;
- vec2 cheek17=center17+crop17*vec2(sign(local16.x)*.23,-.111);
+ vec2 cheek17=center17+crop17*vec2(sign(local16.x)*.187,-.111);
  vec3 base17=texture2D(map,cheek17).rgb*.46+
  texture2D(map,cheek17+crop17*vec2(.018,-.029)).rgb*.27+
  texture2D(map,cheek17+crop17*vec2(-.023,.016)).rgb*.27;
  float hairline17=smoothstep(.024,.069,local16.y+.21*max(0.,.064-local16.z));
  float beard17=1.-smoothstep(-.13,-.061,local16.y);
- vec2 wrap18=vec2(.259+.059*clamp((.092-local16.z)*10.,0.,1.),clamp((local16.y-.01)*2.9,-.33,.12));
+ vec2 wrap18=vec2(sign(local16.x)*(.184+.095*clamp((.092-local16.z)*9.,0.,1.)),clamp((local16.y-.019)*1.72+.31*(local16.z-.06),-.24,-.053));
  vec3 cheek18=texture2D(map,center17+wrap18*crop17).rgb;
- vec3 profile17=mix(base17,cheek18,.52*(1.-smoothstep(-.052,.003,h16.y)))*vec3(1.12,.986,.88)*(.85-.27*beard17);
- profile17*=1.-.23*patch16(h16-vec2(.097,-.029),vec2(.014,.026));
+ vec3 profile17=mix(base17,cheek18,.16*(1.-smoothstep(-.052,.003,h16.y)))*vec3(1.04,.986,.948)*(.94-.19*beard17);
+ profile17*=.945+.12*patch16(h16-vec2(.071,-.029),vec2(.029,.025))-.12*patch16(h16-vec2(.097,-.029),vec2(.014,.026));
+ // Compress baked highlights across the outer orbit before adding live specular.
+ float orbit20=smoothstep(.047,.067,h16.x)*(1.-smoothstep(.036,.070,abs(h16.y-.004)));
+ float lum20=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+ float ref20=dot(base17,vec3(.2126,.7152,.0722));
+ float shine20=smoothstep(.024,.17,lum20-ref20)*orbit20;
+ float outer20=smoothstep(.050,.067,h16.x+.011*jaw17)*(1.-eyeGuard20);
+ diffuseColor.rgb=mix(diffuseColor.rgb,base17,.67*outer20*(1.-smoothstep(.025,.068,h16.y)));
+ diffuseColor.rgb=mix(diffuseColor.rgb,base17,shine20*.89);
+ float cheek20=patch16(h16-vec2(.072,-.036),vec2(.029,.019));
+ profile17*=vec3(1.04,.975,.963)*(.84+.17*cheek20);
+ // Stable face-space detail with mip filtering on distant avatars.
+ vec2 skinUV20=vec2(local16.x-.46*local16.z,local16.y+.32*local16.z);
+ float pore20=texture2D(bumpMap,skinUV20*.97).g-.75;
+ float mottling20=texture2D(bumpMap,skinUV20*.117).g-.75;
+ float cheekTint20=cheek20*(1.-hairline17);
+ profile17*=vec3(1.+.046*cheekTint20,1.-.034*cheekTint20,1.-.03*cheekTint20);
  diffuseColor.rgb=mix(diffuseColor.rgb,mix(profile17,vec3(.014,.011,.013),hairline17),temple17);
+ float jawShade19=1.-smoothstep(-.126,-.057,h16.y);
+ float soft17=temple17*temple17*(3.-2.*temple17);
+ float warm19=soft17*(1.-hairline17)*(.42*(1.-smoothstep(.012,.081,local16.z))+.28*jawShade19);
+ diffuseColor.rgb=mix(diffuseColor.rgb,tone19*(.88-.25*jawShade19),warm19);
  float roots17=smoothstep(.065,.093,h16.x)*(1.-smoothstep(.038,.082,local16.z));
  float stubble17=smoothstep(.009,.035,local16.y+.012*sin(local16.z*43.)+.003*sin(local16.z*535.));
  float sideburn17=patch16(vec2(local16.z,h16.y)-vec2(.042,.015),vec2(.015,.042));
@@ -2852,12 +3052,16 @@ function skin16(mat,id=-1){
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.013,.009,.011),mask17);
  float nape17=1.-smoothstep(-.068,.004,local16.z);
  diffuseColor.rgb=mix(diffuseColor.rgb,mix(profile17*.71,vec3(.012,.009,.013),smoothstep(-.10,-.064,h16.y)),nape17);
+ float grainMask20=front16*(1.-lens16)*(1.-hairline17);
+ float beardMask20=beard20*(1.-smoothstep(-.102,-.034,h16.y-.35*h16.x))*smoothstep(.023,.059,h16.x);
+ diffuseColor.rgb*=1.+grainMask20*(.32*pore20+.15*mottling20);
+ diffuseColor.rgb*=1.-beardMask20*(.18+.41*smoothstep(.032,.18,pore20));
  float socket16=patch16(h16-vec2(.044,.013),vec2(.030,.015));
  float fold16=patch16(h16-vec2(.024-(h16.y+.05)*.5,-.068),vec2(.003,.024));
  float shade16=.27*socket16+.25*patch16(h16-vec2(.014,-.054),vec2(.013,.005))+.18*patch16(h16-vec2(0.,-.097),vec2(.031,.006))+.115*fold16;
- float moisture16=front16*rain16*min(1.,.69*patch16(h16-vec2(.01,.063),vec2(.067,.028))+.86*patch16(h16-vec2(.057,-.027),vec2(.03,.017))+patch16(h16-vec2(0.,-.04),vec2(.018,.024)));
+ float moisture16=(1.-orbit20*.86)*front16*rain16*min(1.,.69*patch16(h16-vec2(.01,.063),vec2(.067,.028))+.86*patch16(h16-vec2(.057,-.027),vec2(.03,.017))+patch16(h16-vec2(0.,-.04),vec2(.018,.024)));
  diffuseColor.rgb*=1.-front16*shade16-.24*(1.-smoothstep(-.147,-.118,h16.y));
- `).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor-=.39*moisture16+.49*lens16*(1.-closed16);').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=moisture16+1.5*lens16*(1.-closed16);').replace('#include <opaque_fragment>','outgoingLight+=vec3(.063,.018,.009)*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);\n#include <opaque_fragment>')
+ `).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=1.-temple17;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+.18*pore20-.35*moisture16-.49*lens16*(1.-closed16),.23,.98);').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=moisture16+2.1*lens16*(1.-closed16);').replace('#include <opaque_fragment>','float wrap19=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);outgoingLight+=diffuseColor.rgb*vec3(.35,.132,.074)*wrap19*front16;outgoingLight+=vec3(.084,.028,.014)*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);\n#include <opaque_fragment>')
  }
 }
 function hair16(mane){
@@ -3053,6 +3257,18 @@ function fabric16(kind){
  g.fillStyle=kind==='pallu'?'#8d222d':'#ffffff1d';g.fillRect(s,0,12,256)
  g.fillStyle=kind==='pallu'?'#d6a95e':'#faf3c224';g.fillRect(s+4,0,2,256)
  }
+ if(kind==='pallu'||kind==='scarf'){
+ const gold=kind==='pallu'?'#d69962':'#96b6c1'
+ g.strokeStyle=gold;g.lineWidth=1;g.globalAlpha=.56
+ for(let j=0;j<12;j++)for(let i=0;i<4;i++){
+ const x=19+i*26+j%2*12,y=10+j*18
+ g.beginPath();g.moveTo(x,y-3);g.lineTo(x+4,y);g.lineTo(x,y+3);g.lineTo(x-4,y);g.closePath();g.stroke()
+ }
+ g.globalAlpha=.83
+ g.fillStyle=gold;for(const y of [217,221,246,250])g.fillRect(0,y,128,1)
+ for(let x=0;x<128;x+=16){g.beginPath();g.moveTo(x,224);g.lineTo(x+8,242);g.lineTo(x+16,224);g.stroke()}
+ g.globalAlpha=1
+ }
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
  const mat=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:film?.21:.68,transparent:film,opacity:film?.47:1,alphaTest:net||chain?.16:0,depthWrite:!film})
  textile16.set(kind,mat);return mat
@@ -3064,7 +3280,8 @@ function clothRig16(a,id){
  mesh.userData.fabric=true;mesh.frustumCulled=false;a.body.add(mesh)
  const pts=[],edges=[]
  for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
- const origin=new T.Vector3(x+w*(i/cols-.5),y,z+.017*Math.sin(i*2))
+ const pleat=kind==='pallu'||kind==='scarf'
+ const origin=new T.Vector3(x+w*(i/cols-.5)*(pleat?.77:1),y-(pleat?.027*Math.abs(i/cols-.5):0),z+(pleat?.016:.004)*Math.sin(i*2))
  const n=pts.length
  pts.push({origin,j,p:new T.Vector3(),old:new T.Vector3()})
  if(i)edges.push([n-1,n,w/cols])
@@ -3073,19 +3290,28 @@ function clothRig16(a,id){
  }
  sets.push({mesh,pts,edges,bone,h,rows,kind,z})
  }
- if(id===-2)grid('pallu',a.spine,-.132,.522,-.174,.252,1.08,7,12)
+ if(id===-2)grid('pallu',a.spine,-.132,.491,-.119,.258,1.08,7,12)
  if(id===-5){
  grid('scarf',a.spine,-.138,.483,-.215,.145,.83)
- for(const s of [-1,1])grid('braid',a.head,s*.096,-.029,-.071,.046,.42,2,9)
+ for(const s of [-1,1])grid('braid',a.head,s*.074,-.015,-.055,.046,.42,2,9)
  }
  if(id===-1)for(const z of [-.136,.136])grid('hem',a.hips,0,.015,z,.42,.365,8,6)
  if(id===17)grid('net',a.spine,.18,.54,-.158,.58,1.18,7,10)
  if(id===16)for(const b of a.bones)grid('chain',b.elbow,b.s*.086,-.097,.075,.081,.47,2,8)
  if([6,22,23].includes(id))for(const s of [-1,1])grid('film',a.spine,.19*s,.53,.25,.29,.81)
+ if(id<0&&renderer.isWebGLRenderer){
+ const mesh=a.hips.children.find(o=>o.geometry===hem||o.geometry===wrap)
+ if(mesh){
+ a.drape19={mesh,rest:mesh.geometry.attributes.position}
+ mesh.userData.wardrobe19=mesh.geometry
+ mesh.geometry=mesh.geometry.clone()
+ for(const set of sets)if(set.kind==='hem')set.mesh.visible=false
+ }
+ }
  a.fabric16=sets;a.acc16=0;a.time16=0
 }
 function clothStep16(a,dt,speed=0,turn=0){
- if(!a.fabric16?.length)return
+ if(!a.fabric16?.length){drape19(a);return}
  if(!renderer.isWebGLRenderer){for(const set of a.fabric16)set.mesh.visible=false;return}
  a.body.updateWorldMatrix(true,true)
  const inverse=a.body.matrixWorld.clone().invert()
@@ -3117,7 +3343,7 @@ function clothStep16(a,dt,speed=0,turn=0){
  q.p.x+=.00072*wind+.00038*clamp16(turn,-4,4);q.p.y-=.00269
  q.p.z+=.00035*wind-.00029*speed-drag
  }
- for(let iter=0;iter<6;iter++){
+ for(let iter=0;iter<(a.id<0?12:6);iter++){
  for(const [i,j,l] of edges){
  const b=pts[i],c=pts[j];delta.subVectors(c.p,b.p)
  const d=delta.length()
@@ -3127,17 +3353,120 @@ function clothStep16(a,dt,speed=0,turn=0){
  if(c.j)c.p.sub(delta)
  }
  for(const q of pts)if(q.j){
+ const sign=z<0?-1:1
  for(const [center,r] of balls){
  delta.subVectors(q.p,center)
- if(delta.lengthSq()<r*r)q.p.copy(center).add(delta.setLength(r))
+ if(a.id<0){
+ // Project the cloth to its own side of the capsule, even after a fast
+ // knee reversal. Never push a trapped vertex through the opposite side.
+ const d=r*r-delta.x**2-delta.y**2
+ if(d>0&&sign*delta.z<Math.sqrt(d)){
+ const bound=center.z+sign*Math.sqrt(d)
+ q.p.z+=clamp16(bound-q.p.z,-.012,.012)
  }
- if(set.kind==='hem')q.p.z=Math.sign(z)*Math.max(.15,Math.abs(q.p.z))
+ }else if(delta.lengthSq()<r*r)q.p.copy(center).add(delta.setLength(r))
+ }
+ if(a.id<0)q.p.z=sign*Math.max(.08,q.p.z*sign)
+
  }
  }
  }
+ if(a.id<0){
+ // Limit tensile strain before publishing the surface to the renderer.
+ for(let pass=0;pass<(set.kind==="braid"||set.kind==="scarf"?96:32);pass++){
+ let strain=1
+ for(const [i,j,l] of edges){
+ const b=pts[i],c=pts[j]
+ if(!b.j&&!c.j)continue
+ delta.subVectors(c.p,b.p)
+ const length=delta.length()
+ if(length<=1.045*l)continue
+ strain=Math.max(strain,length/l)
+ delta.multiplyScalar((1-1.045*l/length)/(b.j&&c.j?2:1))
+ if(b.j)b.p.add(delta)
+ if(c.j)c.p.sub(delta)
+ }
+ if(strain<1.075)break
+ }
+ }
+ if(set.kind==="braid"){braid19(a,set);continue}
  const attr=mesh.geometry.attributes.position
- pts.forEach(({p},i)=>attr.setXYZ(i,p.x,p.y,p.z));attr.needsUpdate=true;mesh.geometry.computeVertexNormals()
+ const stride=pts.length/(rows+1)
+ pts.forEach(({p,j},i)=>{
+ const u=i%stride/(stride-1),v=j/rows
+ const gathered=set.kind==='pallu'||set.kind==='scarf'
+ const fold=gathered?.012*Math.sin(14*u+v*.93+Math.sin(a.time16*2+v)*.26)*Math.sin(v*2):0
+ attr.setXYZ(i,p.x,p.y+(gathered?.046*v*v*Math.abs(2*u-1)**2:0),p.z+fold)
+ });attr.needsUpdate=true;mesh.geometry.computeVertexNormals()
  }
+ drape19(a)
+}
+
+// Articulated plaits follow the spring grid's centerline.
+function braid19(a,set){
+ if(!set.links){
+ set.mesh.visible=false
+ const hair=new T.MeshStandardMaterial({color:0x211923,roughness:.49})
+ const tie=new T.MeshStandardMaterial({color:0x932228,roughness:.72})
+ const shape=new T.SphereGeometry(1,10,8)
+ set.links=Array.from({length:set.rows},(_,j)=>{
+ const link=new T.Bone()
+ a.body.add(link)
+ for(const s of [-1,1]){
+ const knot=new T.Mesh(shape,j===set.rows-2?tie:hair)
+ const r=.014-.006*j/set.rows
+ knot.position.set(s*r*.57,-.023,0)
+ knot.scale.set(r,.034,r*1.21);knot.rotation.z=s*.34
+ link.add(knot)
+ }
+ return link
+ })
+ }
+ set.links.forEach((bone,j)=>{
+ const start=set.pts[j*3+1].p,end=set.pts[j*3+4].p
+ bone.position.copy(start)
+ const d=end.clone().sub(start)
+ bone.scale.y=d.length()*set.rows/set.h
+ bone.quaternion.setFromUnitVectors(down16,d.normalize())
+ })
+}
+
+// Carry the mapped garment around both articulated legs. The two simulated
+// panels drive the front and back folds of Abir's continuous hem.
+function drape19(a){
+ const d=a.drape19
+ if(!d)return
+ const {mesh,rest}=d,pos=mesh.geometry.attributes.position
+ mesh.rotation.x=0;mesh.scale.z=1
+ const joints=a.bones.map(b=>{
+ const knee=b.knee.position.clone().applyQuaternion(b.leg.quaternion).add(b.leg.position)
+ const ankle=b.foot.position.clone().applyQuaternion(b.knee.quaternion).applyQuaternion(b.leg.quaternion).add(knee)
+ return [b.leg.position,knee,ankle]
+ })
+ const inv=a.hips.matrix.clone().invert()
+ const edges=a.fabric16.filter(s=>s.kind==='hem').map(s=>s.pts.slice(-9).map(q=>q.p.clone().applyMatrix4(inv)))
+ for(let i=0;i<pos.count;i++){
+ const x=rest.getX(i),y=rest.getY(i),z=rest.getZ(i)
+ const t=sat9(-y/(a.id===-2?.72:.34)),k=sat9(.5+x*2.5)
+ let dx=0,dz=0,low=0,high=0
+ for(let j=0;j<2;j++){
+ const [hip,knee,ankle]=joints[j]
+ const kneeUp=y>knee.y
+ const start=kneeUp?hip:knee,end=kneeUp?knee:ankle
+ const f=sat9((start.y-y)/Math.max(.01,start.y-end.y))
+ const zz=start.z+(end.z-start.z)*f,xx=start.x+(end.x-start.x)*f
+ const weight=j?k:1-k
+ dx+=(xx-hip.x)*weight
+ dz+=zz*weight
+ const r=Math.sqrt(Math.max(0,.129**2-(xx-(x*mesh.scale.x+dx))**2))
+ if(r){low=Math.min(low,zz-r);high=Math.max(high,zz+r)}
+ }
+ const edge=edges[z>0?1:0]?.[Math.round(k*8)]
+ const ripple=edge?clamp16(edge.z-Math.sign(z)*.17,-.038,.038)*t*t:0
+ const zz=z*(1.12+.12*t)+dz+ripple
+ pos.setXYZ(i,x+dx/mesh.scale.x,y+.011*t*Math.sin(43*x+6*dz),z>.03?Math.max(high,zz):z<-.03?Math.min(low,zz):zz)
+ }
+ pos.needsUpdate=true;mesh.geometry.computeVertexNormals()
 }
 ;
 const down16=new T.Vector3(0,-1,0),groundRay16=new T.Raycaster()
@@ -3156,12 +3485,25 @@ function armIK16(b,target){
 function stance16(a,p,t,shot=0,load=0){
  if(!a.grip)return
  const long=a.tool===2||a.tool===3||a.tool===4
+ for(const b of a.bones)if(b.s===1||a.tool<5){
+ let i=0
+ for(const f of b.hand.children)if(f.userData.tip){
+ const angle=i++===3?.79:1.05
+ f.rotation.x=-angle;f.userData.tip.rotation.x=-1.12
+ }
+ }
  const kick=shot*(long?.117:.058),swing=p==='attack'&&a.tool>=5?strike16(t%1):0
  const target=new T.Vector3(long?.128:.044,.405+kick*.49-load*.116,.285-kick+load*.025)
  armIK16(a.bones[1],target)
  if(a.tool<5){
- const support=target.clone().add(new T.Vector3(long?-.062:-.047,long?.055:-.016,long?.207-.085*load:.019))
+ const support=target.clone().add(new T.Vector3(long?-.012:-.059,long?-.097:-.019,long?.221-.085*load:.027))
+ if(long){
+ const offset=support.sub(target).sub(a.grip.position)
+ offset.applyAxisAngle(new T.Vector3(1,0,0),-shot*.22+load*.32)
+ support.add(target).add(a.grip.position)
+ }
  armIK16(a.bones[0],support)
+ if(long)a.bones[0].hand.rotateX(-1.45-shot*.22+load*.32)
  }
  a.grip.rotation.set(-shot*.22+load*.32,0,.04)
  if(a.tool>=5){
@@ -3188,6 +3530,14 @@ function blend16(a,pose,dt){
  }
  a.blend=Math.min(1,a.blend+dt/a.span)
  const alpha=1-ease16(a.blend)
+ if(a.steps19){
+ a.previousStep19??=new Map()
+ for(const [b,step] of a.steps19){
+ const prev=a.previousStep19.get(b)
+ if(prev&&alpha)for(let i=0;i<3;i++)step[i]+=(prev[i]-step[i])*alpha
+ a.previousStep19.set(b,step)
+ }
+ }
  for(const h of a.history){
  if(alpha){h.o.position.lerp(h.from,alpha);h.o.quaternion.slerp(h.rot,alpha)}
  h.p.copy(h.o.position);h.q.copy(h.o.quaternion)
@@ -3197,25 +3547,31 @@ function ground16(a,b,reach,side){
  if(state!=='fight'||!terrainMesh16?.parent)return 0
  const q=new T.Vector3(side,.52,reach).applyMatrix4(a.root.matrixWorld)
  groundRay16.set(q,down16);groundRay16.far=1.1
+ // PlaneGeometry is a regular grid. Probe only the two triangles below this sole.
+ const geo=terrainMesh16.geometry,{width,height,widthSegments:n,heightSegments:m}=geo.parameters
+ const local=terrainMesh16.worldToLocal(q.clone())
+ const col=Math.floor((local.x/width+.5)*n),row=Math.floor((.5-local.y/height)*m)
+ if(col<0||col>=n||row<0||row>=m)return 0
+ const at=(row*n+col)*6,range=geo.drawRange,start=range.start,count=range.count
+ geo.setDrawRange(at,6)
  const hit=groundRay16.intersectObject(terrainMesh16,false)[0]
+ geo.setDrawRange(start,count)
  return hit?clamp16(hit.point.y-a.root.position.y,-.097,.097):0
 }
 function locomote16(a,phase,forward,side,turn,run,stop,t){
  const factor=sat9(Math.hypot(forward,side)/1.2),rotate=(1-factor)*sat9(Math.abs(turn)*.67)
  const plant=Math.abs(Math.sin(phase)),w=factor+rotate*.57
- const drop=.038*plant*w+.066*stop+.056*run
+ const drop=(.064+Math.max(0,1-a.body.scale.y)*.40-.034*plant)*w+.066*stop+.077*run
  a.hips.position.set(.027*Math.sin(phase)*w,.954-drop,0)
  a.hips.rotation.set(0,.11*Math.cos(phase)*w,.043*Math.sin(phase)*w)
  a.spine.rotation.set(.032+run*.238+.052*factor+.011*Math.sin(t*3),-.214*Math.cos(phase-.14)*w,-.032*side*.27)
  a.head.rotation.x-=run*.17
- a.root.updateMatrixWorld(true)
+ a.steps19??=new Map()
  for(const b of a.bones){
  const f=phase+(b.s<0?Math.PI:0),s=Math.sin(f),swing=Math.cos(f),lift=Math.max(0,-s)**1.5
- const reach=(.273+.074*run)*swing*forward+rotate*.11*b.s*swing*Math.sign(turn)
- const h=.862-drop-(.123+.131*run)*lift*(factor+rotate*.58)-ground16(a,b,reach,b.s*.119)
- const bend=Math.acos(clamp16((h*h+reach*reach-.456**2-.437**2)/(2*.456*.437),-1,1))
- b.leg.rotation.set(-Math.atan2(reach,h)-bend*.487,0,b.s*.05+.246*side*swing)
- b.knee.rotation.x=bend;b.foot.rotation.x=-bend-b.leg.rotation.x+.24*lift*factor
+ const stride=(.227+.086*run)*Math.asin(swing)*(a.drape19?.75:1)/a.body.scale.y
+ const reach=stride*forward+rotate*.04*b.s*Math.asin(swing)*Math.sign(turn)
+ a.steps19.set(b,[b.s*.127-stride*side,reach,lift*(factor*(1+.54*run)+rotate*.47)])
  b.arm.position.y=.489+.005*Math.sin(t*3.1+b.s*.12)
  b.arm.rotation.x=.075+(.47+.27*run)*swing*w;b.elbow.rotation.x=-.22-.54*run-.08*plant
  }
@@ -3223,7 +3579,7 @@ function locomote16(a,phase,forward,side,turn,run,stop,t){
 function playerPose16(a,dt,fight){
  const p=player16,t=p.elapsed,m=Math.max(.01,p.speed),roll=p.roll>0
  const pose=roll?'dodge':fight&&reloading?'reload':fight&&p.shot?'attack':fight&&p.aim?'aim':p.speed>.02?p.sprint?'sprint':p.forward<-.1?'back':Math.abs(p.strafe)>.2?'strafe':'walk':p.turn?'turn':'idle'
- p.phase=(p.phase||0)+(p.speed>.02?p.speed*dt*(p.sprint?3.12:4.41):Math.abs(p.turn)*dt*3.16)
+ p.phase=(p.phase||0)+(p.speed>.02?p.speed*dt*(p.sprint?3.195:4.405)/(a.drape19?.75:1):Math.abs(p.turn)*dt*3.16)
  a.animate(t,0)
  a.body.position.y=0;a.body.rotation.set(0,0,0)
  if(a.grip)a.grip.rotation.set(1.13,0,0)
@@ -3235,12 +3591,43 @@ function playerPose16(a,dt,fight){
  a.hips.position.y-=.32*Math.sin(v*Math.PI);a.body.rotation.x=2*Math.PI*ease16(v)
  a.body.position.y=.68*(1-Math.cos(a.body.rotation.x))
  }
- blend16(a,pose,dt);clothStep16(a,dt,p.speed,p.turn)
+ blend16(a,pose,dt);if(!roll&&(fight||!jump&&!duck))plant19(a);clothStep16(a,dt,p.speed,p.turn)
+}
+
+// Solve in hip space after cross-fades. Ground probes follow the animated root.
+function plant19(a){
+ if(!a.steps19||!renderer.isWebGLRenderer)return
+ a.root.updateWorldMatrix(true,false)
+ a.body.updateMatrix();a.hips.updateMatrix()
+ const inv=a.hips.matrix.clone().invert(),scale=a.body.scale
+ for(const b of a.bones){
+ const [x,z,lift]=a.steps19.get(b)
+ const probe=offset=>ground16(a,b,z*scale.z+offset,x*scale.x)/scale.y
+ const heel=probe(-.044),toe=probe(.152)
+ const pitch=Math.atan2(heel-toe,.196)+.14*lift
+ const sole=.094*b.foot.scale.y
+ const y=Math.max(heel+.044*Math.sin(pitch),toe+.152*Math.sin(pitch),probe(0))+sole+.136*lift
+ const axis=new T.Vector3(x,y,z).applyMatrix4(inv).sub(b.leg.position)
+ const len=clamp16(axis.length(),.15,.89295)
+ axis.normalize()
+ const pole=new T.Vector3(0,0,1)
+ pole.addScaledVector(axis,-axis.z).normalize()
+ const along=(len*len+.456**2-.437**2)/(2*len)
+ const upper=axis.clone().multiplyScalar(along).addScaledVector(pole,Math.sqrt(.456**2-along**2))
+ const lower=axis.multiplyScalar(len).sub(upper)
+ b.leg.quaternion.setFromUnitVectors(down16,upper.normalize())
+ const calfQ=new T.Quaternion().setFromUnitVectors(down16,lower.normalize())
+ b.knee.quaternion.copy(b.leg.quaternion).invert().multiply(calfQ)
+ b.foot.quaternion.copy(calfQ).invert().multiply(a.hips.quaternion.clone().invert()).multiply(new T.Quaternion().setFromEuler(new T.Euler(pitch,b.s*.054,0)))
+ }
+ // Cross-fade from the visible solved pose, including toes and knees.
+ if(a.history)for(const h of a.history)h.q.copy(h.o.quaternion)
+
 }
 ;
 const expressions15={},faceNames15=['blink_L','blink_R','brow_furrow','jaw_open','scream','wince','pant','eye_saccade']
 function rig15(id,head,face,spine,bones,hips){
- const geo=face.geometry.morphAttributes.position?face.geometry:face.geometry.clone(),base=geo.attributes.position
+ const geo=id<0&&renderer.isWebGLRenderer?profile19(id):face.geometry.morphAttributes.position?face.geometry:face.geometry.clone(),base=geo.attributes.position
  geo.morphAttributes.position??=faceNames15.map((name,k)=>{
  const p=base.clone();p.name=name
  for(let i=0;i<p.count;i++){
@@ -3251,7 +3638,7 @@ function rig15(id,head,face,spine,bones,hips){
  }
  return p
  })
- if(!skull.morphAttributes.position)skull.morphAttributes.position=geo.morphAttributes.position;face.geometry=geo;face.updateMorphTargets()
+ if(id>=0&&!skull.morphAttributes.position)skull.morphAttributes.position=geo.morphAttributes.position;face.geometry=geo;face.updateMorphTargets()
  return t=>{
  const blink=Math.max(0,1-Math.abs((t+id+60)%3.73-.15)*10)
  const live=state==='studio'?expressions15:{}
@@ -3260,6 +3647,40 @@ function rig15(id,head,face,spine,bones,hips){
  head.rotation.y+=.13*look
  faceNames15.forEach((n,i)=>face.morphTargetInfluences[i]=Math.max(live[n]||0,i<2?blink:i===2?tension:i===6?.31+.24*Math.sin(t*4):0))
  }
+}
+
+const heads19=new Map()
+function profile19(id){
+ if(heads19.has(id))return heads19.get(id)
+ const geo=skull.clone()
+ geo.morphAttributes={}
+ const [jaw,bridge,chin,cheek,brow]=[
+ [.01,.001,.004,.001,.002],[-.07,-.003,-.002,.004,-.002],
+ [.103,.002,.008,.001,.004],[-.064,-.005,-.004,.005,-.002],
+ [-.109,-.008,-.007,.006,-.003],[-.052,-.002,-.003,.003,-.001],
+ [.065,.003,.002,-.001,.003]
+ ][-1-id]
+ const points=geo.attributes.position
+ for(let i=0;i<points.count;i++){
+ const x=points.getX(i),y=points.getY(i),z=points.getZ(i)
+ const lobe=(cx,cy,w,h)=>Math.exp(-(((Math.abs(x)-cx)/w)**2+((y-cy)/h)**2))
+ const front=sat9((z-.015)/.065)
+ points.setXYZ(i,x*(1+jaw*lobe(.062,-.107,.065,.045)),y-chin*lobe(0,-.137,.078,.036),
+ z+front*(bridge*lobe(0,-.03,.023,.05)+cheek*lobe(.061,-.043,.027,.029)+brow*lobe(.042,.034,.036,.016)+.7*chin*lobe(0,-.122,.047,.02)))
+ }
+ // Smooth the contour rings without washing out the eyes or lip edges.
+ const ring=96
+ for(let pass=0;pass<4;pass++){
+ const old=points.clone()
+ for(let i=ring;i<points.count-ring;i++){
+ const x=old.getX(i),y=old.getY(i),z=old.getZ(i)
+ const k=z>.08&&Math.abs(x)<.055?.075:.232
+ points.setXYZ(i,x+k*(old.getX(i-ring)+old.getX(i+ring)-2*x),y+k*(old.getY(i-ring)+old.getY(i+ring)-2*y),z+k*(old.getZ(i-ring)+old.getZ(i+ring)-2*z))
+ }
+ }
+ geo.computeVertexNormals()
+ heads19.set(id,geo)
+ return geo
 }
 ;
 const menace15=['','ঘণ্টা','ঝাঁপ','দড়ির ফাঁস','কাস্তে','আগুন','প্লাস্টিকের জাল','বিষাক্ত কাদা']
@@ -3641,8 +4062,8 @@ function makeMarkers16(){
 function arena16(){
  reset16(sector*16.5);chase.visible=false
  avatar16=actor(-1-hero)
- avatar16.body.traverse(o=>{if(!o.isMesh)return;if(o.geometry===shirt)clothe(o,-hero-1,"back");if(o.geometry===hem)clothe(o,-hero-1,"backHem");if(o.geometry===wrap)clothe(o,-hero-1,"backWrap")})
- if(hero===3||hero===4)avatar16.body.scale.setScalar(.91)
+ rear19(avatar16,false)
+ proportion19(avatar16)
  terrain16();resetEffects17();initTraffic16();beams16();cast.add(shafts16,glowKey17,torch18,torch18.target);makeMarkers16();cast.add(case16,beacon16)
  debrisMeshes18.length=0;rubble16.length=0
  for(let j=0;j<10;j++){
@@ -3984,7 +4405,7 @@ function poseView15(dt,t,strike){
  if(!showAction&&stageIndex<7)locomote16(a,t*(run?11:5.6),moving&&p!=='strafe'?1:0,p==='strafe'?1:0,0,run?1:0,p==='crouch'?4.5:0,t)
  if(p==='death')a.collapse(v,1,0)
  if(['aim','reload','attack'].includes(p))stance16(a,p,t,p==='attack'?Math.max(0,Math.sin((t%1-.34)*11))**3:0,p==='reload'?Math.sin(t*2)**2:0)
- blend16(a,p,dt);clothStep16(a,dt,moving?run?5:1.5:0,0)
+ blend16(a,p,dt);if(!showAction&&stageIndex<7&&p!=='death'&&p!=='dodge')plant19(a);clothStep16(a,dt,moving?run?5:1.5:0,0)
 }
 ;
 launch15();requestAnimationFrame(frame)
