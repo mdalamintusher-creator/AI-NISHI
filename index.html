@@ -480,8 +480,8 @@ field.onpointerdown=e=>{
 function release9(e){held=trigger9=false;if(e.pointerType==='touch')cursor9=null}
 addEventListener('pointerup',release9);addEventListener('pointercancel',release9);
 function updateGun9(dt){
- const id=weapon15,focus=flare?{x:aimX,y:aimY}:cursor9||units.reduce((a,u)=>!a||u.p>a.p?u:a,null);
- const dx=focus?(focus.x/W-.5)*2:0,dy=focus?((focus.y-(focus.h||0)*.55)-390)/400:0;
+ const id=weapon15,focus=flare?{x:aimX,y:aimY}:cursor9||units.filter(u=>u.inView).reduce((a,u)=>!a||u.p>a.p?u:a,null);
+ const dx=focus?clamp16((focus.x/W-.5)*2,-1,1):0,dy=focus?clamp16(((focus.y-(focus.h||0)*.55)-390)/400,-1,1):0;
  const ease=1-Math.exp(-dt*(flare?34:id===4?6:14));
  motion.x+=(dx-motion.x)*ease;motion.y+=(dy-motion.y)*ease;
  for(let a=dt;a>0;a-=.008){
@@ -2015,7 +2015,7 @@ function drawGun(){if(melee15())return drawTool15();
  const tank=id===4,pistol=id===1,k=motion.k;
  const cycle=reloading?sat9((gun[4]-reloading)/gun[4]):0,drop=Math.sin(Math.PI*cycle)**2;
  eye.aspect=W/H;eye.updateProjectionMatrix();
- const side=Math.min(1,eye.aspect*.93),yaw=motion.x*side;
+ const side=Math.min(1,eye.aspect*.93),yaw=motion.x*side+.046*Math.sin(player16.phase)*Math.min(1,player16.speed/3);
  const mobile=eye.aspect<.87;
  firearm.position.set((pistol?.071:.123)*side+yaw*.134+.005*Math.sin(clock*2.12),-(tank?.387:pistol?.149:.145)-.037*motion.y+.005*Math.cos(clock*3)-drop*(tank?.018:.078)+k*.012,-(tank?.61:pistol?.593:.56)+k*.026);
  if(mobile&&!tank){firearm.position.z-=.125;firearm.position.y-=.079}
@@ -2064,7 +2064,7 @@ const action16={Space:'dodge',KeyC:'dodge',KeyQ:'flare',KeyG:'flare',KeyE:'use',
 function resetInput16(){keys16.clear();touch16.clear();held=trigger9=false;cursor9=null}
 function reset16(s=0){
  resetInput16()
- Object.assign(player16,{x:0,s,phase:0,brake:0,forward:0,strafe:0,yaw:0,view:0,vx:0,vs:0,speed:0,turn:0,dist:0,elapsed:0,roll:0,shot:0,targetYaw:null,rx:0,rs:0,aim:0,sprint:false})
+ Object.assign(player16,{closeView:false,zoom:0,clearTime:0,x:0,s,phase:0,brake:0,forward:0,strafe:0,yaw:0,view:0,vx:0,vs:0,speed:0,turn:0,dist:0,elapsed:0,roll:0,shot:0,targetYaw:null,rx:0,rs:0,aim:0,sprint:false})
 }
 function interact16(){
  if(state==='gate'){tone(180,65,.17);if(++shut===5)finish(true);return}
@@ -2156,6 +2156,22 @@ function step16(dt){
  p.forward=dt?((p.x-oldX)*Math.sin(p.yaw)+(p.s-oldS)*Math.cos(p.yaw))/dt:0
  p.strafe=dt?((p.x-oldX)*Math.cos(p.yaw)-(p.s-oldS)*Math.sin(p.yaw))/dt:0
 }
+// Distance hysteresis keeps the camera steady during a melee or a brief turn.
+function proximity21(dt,fight){
+ const p=player16,dx=Math.sin(p.view),ds=Math.cos(p.view)
+ function close(x,s,boss){
+  const u=x-p.x,v=s-p.s,d=Math.hypot(u,v)
+  return d<(boss?6:4.4)+(p.closeView?1.7:0)&&u*dx+v*ds>d*(p.closeView?-.18:.38)
+ }
+ const near=fight?units.some(u=>u.hp>0&&close(u.wx,u.ws,u.big)):
+  state==='run'&&witch16&&witch16.wake&&close(witch16.x,witch16.s,false)
+ p.clearTime=near?0:p.clearTime+dt
+ if(near)p.closeView=true
+ else if(p.clearTime>.32)p.closeView=false
+ p.zoom=clamp16(p.zoom+dt*(p.closeView?2.35:-1.95),0,1)
+ const actor=fight?avatar16:athlete
+ actor.root.visible=p.zoom<.72
+}
 function follow16(cam,fight){
  const p=player16,a=p.view,dx=Math.sin(a),ds=Math.cos(a),narrow=innerWidth<innerHeight
  const y=fight?-1.46+height16(p.x,p.s):.025
@@ -2167,10 +2183,15 @@ function follow16(cam,fight){
  const cx=x-dx*d,cs=z-ds*d
  if(Math.abs(cx)>wall+.36||!fight&&events.some(e=>Math.abs(e.at-cs)<.38&&(e.kind==='left'?cx> -1.05:e.kind==='right'?cx<1.05:e.kind==='duck'))){distance=Math.max(.65,d-.16);break}
  }
- cam.aspect=innerWidth/innerHeight;cam.fov=narrow?74:61;cam.updateProjectionMatrix()
+ const mix=ease16(p.zoom),eyeHeight=1.69*(fight?avatar16:athlete).body.scale.y
+ cam.aspect=innerWidth/innerHeight;cam.fov=(narrow?74:61)+mix*6;cam.updateProjectionMatrix()
  const kick=fight&&prefs.shake?Math.min(.065,p.shot*.2+impact*.08):0
  cam.position.set(clamp16(x-dx*distance,-wall-.28,wall+.28),y+(distance<1.7?2.29:2.16)+kick,-z+ds*distance)
- cam.rotation.order='YXZ';cam.rotation.set(-.195+kick,-a,0)
+ const bob=.018*Math.min(1,p.speed/3)*Math.sin(2*p.phase)
+ cam.position.x+=(p.x-cam.position.x)*mix
+ cam.position.z+=(-p.s-cam.position.z)*mix
+ cam.position.y+=(y+eyeHeight+bob+kick-cam.position.y)*mix
+ cam.rotation.order='YXZ';cam.rotation.set(-.195+.098*mix+kick,-a,0)
  cam.updateMatrixWorld()
 }
 function aim16(dt){
@@ -4127,7 +4148,7 @@ function followRunner(dt){
  pursuer.root.position.set(w.x,.035,-w.s);pursuer.root.rotation.y=Math.atan2(p.x-w.x,w.s-p.s)
  pursuer.animate(p.elapsed,.7);pursuer.hunt(p.elapsed,1-sat9((p.s-w.s)/5))
  clothStep16(pursuer,dt)
- follow16(camera,false)
+ proximity21(dt,false);follow16(camera,false)
  if(athlete.root.parent!==chase)chase.add(athlete.root)
 }
 function nearest16(){
@@ -4233,7 +4254,7 @@ function tickBattle(dt){
  cool=Math.max(0,cool-dt);flare=Math.max(0,flare-dt);impact=Math.max(0,impact-dt)
  if(reloading){reloading=Math.max(0,reloading-dt);if(!reloading){ammo=gun[1];tone(340,150,.12)}}
  if(finish9){finish9-=dt;if(finish9<=0){finish9=0;cleared(100*kills+250*life+1000);return}}
- progress16();follow16(cam16,true);ctx.clearRect(0,0,W,H)
+ progress16();proximity21(dt,true);follow16(cam16,true);ctx.clearRect(0,0,W,H)
  for(const u of units)stalk16(u,dt)
  if(!life){panel('lost','<h2>'+tr('রাত এখনো বাকি','The night continues')+'</h2>'+menuButton('continue15()','আবার খেলো','Retry')+menuButton('route()','সব অধ্যায়','Chapters')+menuButton('home()','মেনু','Menu'),bosses[level]);return}
  if(held16('fire'))command('fire')
@@ -4249,6 +4270,10 @@ function tickBattle(dt){
  skyTex.repeat.set(.94,.78);skyTex.offset.set(.03+Math.sin(p.view)*.18+p.x*.004,.004)
  blast.position.set(p.x+.36,.03,-p.s-.61);blast.intensity=flare*148
  shafts16.position.z=roadside13.position.z;depth18();light18();searchLight17();drive16(dt);shadows17();effects17(dt);reflect13();renderer.render(stage,cam16)
+ if(p.zoom>.65){
+  eye.position.y=.48*(1-ease16((p.zoom-.65)/.35))
+  drawGun()
+ }else motion.mx=motion.my=0
  traces9(dt);hazard15(dt);gunFX(dt);bossHUD15()
  el('flash').style.opacity=impact;guide16()
 }
